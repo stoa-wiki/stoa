@@ -1,0 +1,2 @@
+{"query": "Which datastore does the project Dana leads use?", "answer": "Aurora", "question_type": "inference_query", "evidence_list": [{"title": "orion-spec.md", "fact": "Aurora stays the system of record for Orion."}, {"title": "orion-standup.md", "fact": "Dana owns Orion."}]}
+{"query": "What is the budget of the Nimbus project?", "answer": "Insufficient information.", "question_type": "null_query", "evidence_list": []}

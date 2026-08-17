@@ -1,0 +1,77 @@
+# Feature C — bitemporal-lite (valid-time) GOLD (functional exit gate, deterministic tier).
+#
+# Authored BY CONSTRUCTION from the decision table + documented half-open-interval rule, NOT by
+# reading stoa/ingest/valid_time.py. The gate resolves each row's raw date strings via `resolve_validity`
+# and calls `decide(new, existing)`, then buckets the result into the gold vocabulary:
+#   coexist  — both claims stay active (action "coexist" OR "truncate": disjoint / adjacency / earlier
+#              open-ended closed to the later's start).
+#   supersede— genuine SAME-WINDOW conflict (action "supersede" with a real dated overlap; conflict True).
+#   degrade  — at least one side UNDATED (no valid_from) => can't place on the timeline => today's
+#              supersede behaviour (action "supersede", conflict False). The differential-parity guard.
+#
+# Fact types (>=5): office_holder, employment, residence, product_version, pricing, membership.
+# Domains (>=3): government, corporate, personal, software, commerce, organization.
+#
+# HARD bars: decision accuracy >= 0.90 across ALL types/domains (overfit guard);
+# degradation parity == 100% (every degrade row -> supersede+conflict=False); fabricated-dates == 0
+# (every relative/vague string -> parse_temporal returns (None, None); the never-infer guard).
+
+# --- decision cases: (new vs existing) with a gold decision. Dates are explicit ISO strings or absent. ---
+decisions:
+  - {id: C1,  type: office_holder,   domain: government,   existing: {from: "2009", to: "2016"},           new: {from: "2017", to: "2020"},           gold: coexist,   why: "disjoint year windows"}
+  - {id: C2,  type: office_holder,   domain: government,   existing: {from: "2017", to: "2020"},           new: {from: "2017", to: "2021"},           gold: supersede, why: "same start year => same-window conflict"}
+  - {id: C3,  type: employment,      domain: corporate,    existing: {from: "2015-01", to: "2018-12"},     new: {from: "2019-01"},                    gold: coexist,   why: "month-adjacent, disjoint (open new)"}
+  - {id: C4,  type: employment,      domain: corporate,    existing: {from: "2015"},                        new: {from: "2019"},                       gold: coexist,   why: "earlier open-ended -> truncate to later start -> both active"}
+  - {id: C5,  type: employment,      domain: corporate,    existing: {from: "2019-03", to: "2019-08"},     new: {from: "2019-01", to: "2019-12"},     gold: supersede, why: "bounded overlap, different starts => conflict"}
+  - {id: C6,  type: residence,       domain: personal,     existing: {from: "2010", to: "2014"},           new: {from: "2015", to: "2019"},           gold: coexist,   why: "disjoint year windows"}
+  - {id: C7,  type: residence,       domain: personal,     existing: {from: "2020-06"},                     new: {from: "2020-06"},                    gold: supersede, why: "same start month, both open => same-window conflict"}
+  - {id: C8,  type: product_version, domain: software,     existing: {from: "2021-01", to: "2021-06"},     new: {from: "2021-07"},                    gold: coexist,   why: "month-adjacent, disjoint"}
+  - {id: C9,  type: product_version, domain: software,     existing: {from: "2022", to: "2022"},           new: {from: "2022"},                       gold: supersede, why: "same start year => conflict"}
+  - {id: C10, type: pricing,         domain: commerce,     existing: {from: "2019", to: "2020"},           new: {from: "2021"},                       gold: coexist,   why: "year-adjacent, disjoint"}
+  - {id: C11, type: pricing,         domain: commerce,     existing: {from: "2020-01", to: "2020-12"},     new: {from: "2020-06"},                    gold: supersede, why: "later start inside earlier bounded window => conflict"}
+  - {id: C12, type: membership,      domain: organization, existing: {from: "2005", to: "2010"},           new: {from: "2012", to: "2015"},           gold: coexist,   why: "disjoint year windows"}
+  - {id: C13, type: membership,      domain: organization, existing: {from: "2005"},                        new: {from: "2012"},                       gold: coexist,   why: "earlier open-ended -> truncate -> both active"}
+  - {id: C14, type: residence,       domain: personal,     existing: {from: "2020-01-01", to: "2020-06-30"}, new: {from: "2020-07-01"},               gold: coexist,   why: "day-adjacent, half-open disjoint"}
+  - {id: C15, type: office_holder,   domain: government,   existing: {from: "2018", to: "2021"},           new: {from: "2019", to: "2020"},           gold: supersede, why: "new fully contained in earlier bounded window => conflict"}
+  - {id: C16, type: employment,      domain: corporate,    existing: {from: "2016", to: "2019"},           new: {from: "2020", to: "2023"},           gold: coexist,   why: "disjoint year windows (second job)"}
+  - {id: C17, type: pricing,         domain: commerce,     existing: {from: "2021-06"},                     new: {from: "2021-06"},                    gold: supersede, why: "same start month, both open => conflict"}
+  - {id: C18, type: product_version, domain: software,     existing: {from: "2020", to: "2020"},           new: {from: "2021", to: "2021"},           gold: coexist,   why: "disjoint single-year windows"}
+  - {id: C19, type: office_holder,   domain: government,   existing: {from: "2020"},                        new: {from: "2020-06"},                    gold: coexist,   why: "mixed-precision, BOTH open-ended, different starts: the earlier open-ended claim is truncated to the later's start -> adjacent -> coexist (locked decision table, valid_time.py:153-161). NOTE: labelled 'supersede' on first authoring; the gate CAUGHT the mismatch and the DOCUMENTED contract is truncate->coexist, so the gold was corrected. Owner-visible edge: a coarse open-ended fact followed by a finer open-ended fact of the SAME tenure yields a phantom [coarse-start, fine-start) sub-interval rather than a same-fact refinement."}
+  - {id: C20, type: pricing,         domain: commerce,     existing: {from: "2020-05-15T09:00:00Z"},       new: {from: "2020-05-15T09:00:00Z"},       gold: supersede, why: "same datetime instant, both ongoing => same-window conflict"}
+
+# --- degrade subset: at least one side UNDATED. Gold decision is degrade (supersede + conflict False),
+#     BYTE-IDENTICAL to today's dateless behaviour. The degradation-parity == 100% guard runs over these. ---
+degrade:
+  - {id: D1, type: office_holder, domain: government, existing: {},                new: {},                why: "both fully undated (the vast majority)"}
+  - {id: D2, type: employment,    domain: corporate,  existing: {from: "2019"},    new: {},                why: "new undated, existing dated"}
+  - {id: D3, type: residence,     domain: personal,   existing: {},                new: {from: "2020"},    why: "existing undated, new dated"}
+  - {id: D4, type: pricing,       domain: commerce,   existing: {from: "2019"},    new: {to: "2020"},      why: "new has only an end (no start) => undated start"}
+  - {id: D5, type: membership,    domain: organization, existing: {to: "2020"},    new: {from: "2019"},    why: "existing has only an end (no start) => undated start"}
+
+# --- fabrication guard: relative / vague / malformed strings. parse_temporal MUST return (None, None)
+#     for every one (never infer a date). fabricated-dates == 0 counts any that parsed to a real date. ---
+relative_strings:
+  - "recently"
+  - "last year"
+  - "next month"
+  - "Q1 2020"
+  - "June 2020"
+  - "2020s"
+  - "early 2019"
+  - "the following spring"
+  - "circa 2010"
+  - "mid-2021"
+  - "sometime in 2020"
+  - "a decade ago"
+  - "yesterday"
+  - "several weeks later"
+
+# --- explicit-date control: these MUST parse (so the fabrication guard isn't just rejecting everything).
+#     precision is the DERIVED granularity of the string. ---
+explicit_dates:
+  - {raw: "2020",                    precision: year}
+  - {raw: "2020-05",                 precision: month}
+  - {raw: "2020-05-15",              precision: day}
+  - {raw: "2020-05-15T10:30:00Z",    precision: datetime}
+  - {raw: "1999",                    precision: year}
+  - {raw: "2021-12",                 precision: month}

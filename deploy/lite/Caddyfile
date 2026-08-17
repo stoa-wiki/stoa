@@ -1,0 +1,18 @@
+# stoa lite — minimal Caddyfile. Caddy fetches + auto-renews a real Let's-Encrypt cert for
+# {$DOMAIN} and reverse-proxies HTTPS traffic to the app. That is the whole config: one site block.
+#
+# {$DOMAIN} is read from the environment (set it in .env — a name whose A-record points at this box).
+# On first boot Caddy solves the ACME HTTP-01 challenge on :80, so :80 and :443 must be open and
+# {$DOMAIN} must already resolve to this box's public IP.
+#
+# GOTCHA — Cloudflare users: if {$DOMAIN} is proxied through Cloudflare ("orange cloud"), Cloudflare
+# intercepts :80 and the HTTP-01 challenge FAILS. Use "grey cloud" (DNS-only) for this record, or
+# switch Caddy to a DNS-01 challenge (a custom build with the Cloudflare DNS plugin). See the
+# "Custom domains (and the Cloudflare gotcha)" section of docs/deploy/README.md.
+#
+# Keep this file minimal on purpose (governance/churn risk): pin the Caddy image version in the
+# compose file and change this rarely.
+
+{$DOMAIN} {
+	reverse_proxy stoa:8000
+}

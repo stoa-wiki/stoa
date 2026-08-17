@@ -1,0 +1,67 @@
+# stoa on Render — one-click PaaS blueprint (near-zero ops).
+# =============================================================================
+# Render reads this file when you create a "Blueprint" from the repo: it builds the full-stack
+# image from backend/Dockerfile, provisions a managed Postgres (with pgvector), wires the DATABASE
+# URL in, and serves the app over HTTPS on a *.onrender.com domain (TLS is automatic — no Caddy
+# needed on Render). This is the lowest-friction hosted path for someone who doesn't want a VPS.
+#
+# AFTER the blueprint deploys, set your inference credentials in the Render dashboard (they're
+# marked sync:false below so they're NOT committed): pick a provider and add its key/creds.
+# stoa needs a real LLM to do anything useful.
+#
+# Docs: https://render.com/docs/blueprint-spec
+# =============================================================================
+
+databases:
+  - name: stoa-db
+    databaseName: stoa
+    user: stoa
+    plan: basic-256mb        # smallest paid tier; bump for more headroom. pgvector is preinstalled.
+    postgresMajorVersion: "17"
+
+services:
+  - type: web
+    name: stoa
+    runtime: docker
+    plan: starter            # ~0.5 CPU / 512 MB — matches the measured ~1 GB app ceiling; bump if needed
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .         # repo root (the Dockerfile builds the SPA + backend from here)
+    healthCheckPath: /api/health
+    autoDeploy: false        # deploy on demand, not on every push (change to true if you want CD)
+    envVars:
+      # Render injects the managed Postgres connection string; stoa's entrypoint accepts it via
+      # STOA_DATABASE_URL. Render's connectionString is a `postgresql://…` URL; stoa uses the
+      # psycopg driver, so we point at the same DB with the +psycopg driver form below instead of
+      # the raw fromDatabase string (Render's is `postgres://`, which SQLAlchemy maps, but we set
+      # the driver explicitly to match the app).
+      - key: STOA_DATABASE_URL
+        fromDatabase:
+          name: stoa-db
+          property: connectionString
+      # Brain bundle on the service disk by default. For durability across a service rebuild, switch
+      # to S3 (set STOA_STORAGE_PROVIDER=s3 + STOA_S3_BUCKET + AWS creds in the dashboard).
+      - key: STOA_STORAGE_PROVIDER
+        value: filesystem
+      - key: STOA_STORAGE_FS_ROOT
+        value: /data/storage
+      # --- Inference (set the actual secret values in the Render dashboard — sync:false) ---------
+      - key: STOA_LLM_PROVIDER
+        value: bedrock          # or: openai / anthropic / google
+      - key: STOA_AWS_REGION
+        value: us-west-2
+      - key: STOA_BEDROCK_MODEL_ID
+        value: us.anthropic.claude-opus-4-8
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: STOA_OPENAI_API_KEY
+        sync: false
+      - key: STOA_ANTHROPIC_API_KEY
+        sync: false
+      - key: STOA_GOOGLE_API_KEY
+        sync: false
+    disk:
+      name: stoa-storage
+      mountPath: /data/storage
+      sizeGB: 5

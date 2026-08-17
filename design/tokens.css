@@ -1,0 +1,161 @@
+/* ============================================================================
+   stoa — CANONICAL DESIGN TOKENS (single source of truth)
+   ----------------------------------------------------------------------------
+   This file is the ONE place stoa's palette is defined. Every stoa frontend
+   must consume THESE tokens, not its own copy. It is extracted VERBATIM from the
+   design prototype's token layer, which remains the DESIGN source of truth (the
+   "Figma"); this file is the CODE source of truth everything imports.
+
+   HOME: this file lives with the OSS app at
+       oss/design/tokens.css
+   — it ships with the OSS app so the public artifact is self-contained. Every other
+   surface imports it INWARD: the OSS frontend imports it locally, and any other
+   surface imports it too. The dependency only ever points inward, never the reverse.
+   Do NOT copy these values into any surface — import.
+   (When we eventually share COMPONENTS, this graduates to a published `@stoa/design`
+   package; not before.)
+
+   The palette is deliberate and must not be relitigated: a warm
+   "paper & ink" language with a fired-clay TERRACOTTA accent (#c25c34) nudged
+   earthier to distinguish it from Claude's salmon coral (#cc785c), a VERDIGRIS
+   secondary (#6a9488, the patina on ancient bronze — a stoa original), and a
+   Fraunces serif display face. This is stoa's "antiquity differentiator."
+
+   Naming: these are the PROTOTYPE's semantic names (--bg, --ink, --accent,
+   --surface, …). The OSS app is shadcn/ui-based and uses --background, --primary,
+   --card, etc. The frontend must MAP shadcn's names onto these tokens (e.g.
+   --primary: var(--accent)) rather than fork the values — see the carry-over
+   prompt. Keep the mapping in the app; keep the VALUES only here.
+   ============================================================================ */
+
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;450;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+
+/* ---- Dark theme (default): warm near-black, not cold violet ---- */
+:root,
+[data-theme="dark"] {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Warm-neutral surfaces — a hint of amber in the black, never blue.
+     A DEEPER canvas + LIFTED cards give real depth: cards now read as warm
+     paper catching light in a dim room, not a single flat brown plane. */
+  --bg: #100d06;          /* deep warm ink-black — the room */
+  --bg-tint: #16130b;
+  --surface: #211d14;     /* cards clearly lift off the canvas now */
+  --surface-2: #29241a;
+  --surface-hover: #302a1e;
+  --elevated: #2c2719;    /* modals / menus / toasts */
+
+  --ink: #f4efe6;         /* primary text — warm off-white */
+  --ink-soft: #d3c8b4;    /* secondary text */
+  --ink-mute: #a99e86;    /* tertiary / metadata — lifted for AA on cards */
+  --ink-faint: #857c66;   /* placeholders / hints — lifted to clear 3:1 */
+
+  --line: #5a4f3447;      /* hairline borders — now actually read (~28%) */
+  --line-strong: #6d603f70;
+  --line-input: #6a5d3c;
+
+  /* Terracotta accent — the signature. Nudged EARTHIER (fired clay, #c25c34)
+     to pull it off Claude's salmon coral (#cc785c). Terracotta stays the star. */
+  --accent: #c25c34;
+  --accent-hover: #d16e46;
+  --accent-press: #a94c28;
+  --accent-soft: #c25c3422;
+  --accent-ink: #150d07;  /* text on accent */
+
+  /* Verdigris — stoa's SECONDARY (the blue-green patina on ancient bronze).
+     Used scarcely: knowledge affordances, a second entity family, links,
+     the graph's alternate node color, the ambient counter-glow. Antiquity. */
+  --accent-2: #6a9488;
+  --accent-2-hover: #7ba699;
+  --accent-2-soft: #6a948822;
+  --accent-2-ink: #0b1310;
+
+  /* Brain OWNED-vs-SHARED color language: an OWNED brain rests on the
+     terracotta identity ("yours"); a SHARED-WITH-ME brain reads as the verdigris
+     collaboration secondary. Aliases so the meaning stays true even if the accents
+     move. The CONSUMED runtime copy lives in oss/frontend/src/index.css
+     (--brain-owned / --brain-shared, oklch); this is the documented canonical semantic. */
+  --brain-owned: var(--accent);
+  --brain-shared: var(--accent-2);
+
+  /* Semantic */
+  --ok: #7fb069;
+  --ok-soft: #7fb0691f;
+  --warn: #e0a35e;
+  --warn-soft: #e0a35e1c;
+  --danger: #e06c5e;
+  --danger-soft: #e06c5e1c;
+  --info: #6ba3c4;
+
+  --ring: #c25c3466;
+  /* Richer shadows now that the canvas is deep enough to carry them, plus a
+     faint warm top-edge highlight token so surfaces read as lit material. */
+  --edge-hi: #ffffff0f;   /* 1px top inner highlight on raised surfaces */
+  --shadow-sm: 0 1px 2px #0007, 0 1px 1px #0005;
+  --shadow-md: 0 8px 24px -8px #000c, 0 2px 6px #0008;
+  --shadow-lg: 0 28px 64px -18px #000e, 0 8px 20px -10px #000a;
+  --shadow-pop: 0 20px 48px -14px #000e, 0 4px 12px #000a;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  color-scheme: dark;
+}
+
+/* ---- Light "Paper" theme ---- */
+[data-theme="light"] {
+  --bg: #f6f3ec;
+  --bg-tint: #f2eee4;
+  --surface: #fdfcf9;
+  --surface-2: #f7f4ec;
+  --surface-hover: #efeadd;
+  --elevated: #ffffff;
+
+  --ink: #29230f;
+  --ink-soft: #47402f;   /* darkened → AA on paper */
+  --ink-mute: #6a6150;   /* darkened → ~4.6:1 for metadata */
+  --ink-faint: #8c8168;  /* placeholders → clears 3:1 */
+
+  --line: #d3cab6;
+  --line-strong: #c1b7a0;
+  --line-input: #b8ad93;
+
+  --accent: #a8461f;     /* fired brick on paper → ~5.3:1 as text/link */
+  --accent-hover: #923a17;
+  --accent-press: #7e3213;
+  --accent-soft: #a8461f16;
+  --accent-ink: #ffffff;
+
+  /* Verdigris secondary — darkened for AA as text/link on cream */
+  --accent-2: #3f7a6b;
+  --accent-2-hover: #356a5c;
+  --accent-2-soft: #3f7a6b16;
+  --accent-2-ink: #ffffff;
+
+  /* Brain OWNED-vs-SHARED color language — Paper theme: OWNED = terracotta
+     identity, SHARED = verdigris collaboration. Runtime copy in
+     oss/frontend/src/index.css (--brain-owned / --brain-shared). */
+  --brain-owned: var(--accent);
+  --brain-shared: var(--accent-2);
+
+  --ok: #4f8a3f;
+  --ok-soft: #4f8a3f16;
+  --warn: #b5772a;
+  --warn-soft: #b5772a16;
+  --danger: #c0503f;
+  --danger-soft: #c0503f14;
+  --info: #3d7fa0;
+
+  --ring: #b0512e55;
+  --edge-hi: #ffffffcc;   /* on paper, the lit top edge is a soft white */
+  --shadow-sm: 0 1px 3px #0000001a, 0 1px 2px #00000012;
+  --shadow-md: 0 8px 26px -12px #0000002e, 0 2px 6px #00000014;
+  --shadow-lg: 0 24px 60px -18px #00000033, 0 4px 12px #0000001a;
+  --shadow-pop: 0 18px 44px -14px #00000038, 0 3px 10px #0000001f;
+
+  color-scheme: light;
+}

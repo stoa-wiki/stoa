@@ -1,0 +1,100 @@
+# stoa — provider-agnostic "lite" deploy (any Docker VM + a domain → automatic HTTPS)
+# =============================================================================
+# This is the CHEAPEST hosted path: one small VPS (Hetzner/DO/Linode/EC2/…), one domain, and
+# `docker compose up -d`. It runs the SAME full-stack image as `docker compose up` locally, plus:
+#   - Postgres + pgvector CO-LOCATED on the box (no managed DB to pay for — the generic-VPS shape),
+#   - Caddy in front, which fetches + auto-renews a real Let's-Encrypt cert for your DOMAIN.
+#
+# The ONLY required setup is a domain whose A-record points at this box's public IP, and a `.env`
+# with DOMAIN + your inference credentials (see .env.example). Then: `docker compose up -d`.
+#
+# NOTE ON INFERENCE (read this): stoa needs a real LLM to do anything useful. This box does NOT run
+# a local model — inference is remote/BYO-key (Bedrock / OpenAI / Anthropic over the network). Set
+# ONE provider in .env. (Running Ollama on the same small box is out of scope — it needs 8 GB+; use
+# the local `docker compose up` on a beefy machine, or a bigger VPS, for local models.)
+#
+# Works unchanged with Coolify / Dokploy (point them at this compose file) and any Docker host.
+# The AWS-native equivalent is `cd deploy/aws && uv run cdk deploy StoaLiteStack -c tier=lite` (managed
+# RDS instead of the co-located Postgres) — see docs/deploy/README.md.
+# =============================================================================
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: stoa
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: stoa
+    volumes:
+      - stoa_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stoa -d stoa"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  stoa:
+    # Build the full-stack image FROM SOURCE (the same backend/Dockerfile the local `docker compose
+    # up` and the Render blueprint use). stoa ships no published/maintained image on purpose — the
+    # OSS deliverable is the code + CDK + guidance, so you build from your checkout. `context: ../..`
+    # is the repo root because this compose file lives in deploy/lite/; the first `up` builds, later
+    # ones reuse the cached image (`docker compose build --no-cache` to rebuild after `git pull`).
+    build:
+      context: ../..
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # The entrypoint runs migrations then uvicorn; DATABASE_URL points at the co-located Postgres.
+      STOA_DATABASE_URL: postgresql+psycopg://stoa:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/stoa
+      # Brain bundle on local disk (a Docker volume). To use S3 instead, set STOA_STORAGE_PROVIDER=s3
+      # + STOA_S3_BUCKET + AWS creds (then the box is stateless and a rebuild loses nothing).
+      STOA_STORAGE_PROVIDER: ${STOA_STORAGE_PROVIDER:-filesystem}
+      STOA_STORAGE_FS_ROOT: /data/storage
+      # --- Inference (BYO — pick ONE provider; see .env.example) --------------------------------
+      STOA_LLM_PROVIDER: ${STOA_LLM_PROVIDER:-bedrock}
+      STOA_AWS_REGION: ${STOA_AWS_REGION:-us-west-2}
+      STOA_BEDROCK_MODEL_ID: ${STOA_BEDROCK_MODEL_ID:-us.anthropic.claude-opus-4-8}
+      # Passed through only when set on the host / in .env (a bare key is omitted when unset, so
+      # botocore/openai/anthropic fall back to their own credential discovery cleanly).
+      AWS_ACCESS_KEY_ID:
+      AWS_SECRET_ACCESS_KEY:
+      AWS_SESSION_TOKEN:
+      STOA_OPENAI_API_KEY:
+      STOA_ANTHROPIC_API_KEY:
+      # --- Optional auth (see docs/deploy/README.md "Turn on login safely over HTTPS") -----------
+      # Because Caddy gives you real HTTPS below, you CAN safely enable stoa's login here. Left off
+      # by default (single-user box). To enable, set these in .env (never over plain HTTP):
+      STOA_AUTH_MODE: ${STOA_AUTH_MODE:-none}
+      STOA_AUTH_PUBLIC_ORIGIN: ${STOA_AUTH_PUBLIC_ORIGIN:-}
+      STOA_AUTH_SESSION_SECRET: ${STOA_AUTH_SESSION_SECRET:-}
+    volumes:
+      - stoa_storage:/data/storage
+
+  caddy:
+    # Pin the Caddy major (2.8) so an image refresh can't silently change proxy/ACME behavior;
+    # bump deliberately. Caddy handles Let's-Encrypt issuance + renewal automatically for DOMAIN.
+    image: caddy:2.8
+    restart: unless-stopped
+    depends_on:
+      - stoa
+    ports:
+      - "80:80"     # Let's-Encrypt HTTP-01 challenge + redirect to HTTPS
+      - "443:443"   # the app, TLS-terminated by Caddy
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env (a name whose A-record points at this box)}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # PERSIST /data — it holds the issued certs + ACME account key. Losing it on every restart
+      # would re-request certs and can hit Let's-Encrypt rate limits. This is the one must-keep volume.
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  stoa_pgdata:
+  stoa_storage:
+  caddy_data:
+  caddy_config:

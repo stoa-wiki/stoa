@@ -1,0 +1,580 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * ============================================================================
+ * stoa — warm-antiquity design system
+ * ----------------------------------------------------------------------------
+ * A "paper & ink" language: terracotta CTA (--primary), a scarce verdigris
+ * brand secondary (--secondary-brand), a serif display face (Fraunces) for the
+ * knowledge/wiki feel, and TWO first-class themes — dark (default) + a real
+ * light "Paper" theme. Built from the token-map contract; every value is the
+ * design token hex converted to oklch(). See
+ * frontend/DESIGN-SYSTEM.md for the token map and src/theme/ for the machine-
+ * checked fidelity + contrast guards.
+ *
+ * FIDELITY RULE: terracotta lives on --primary; verdigris on --secondary-brand.
+ * shadcn's own --accent / --secondary stay NEUTRAL hover/button fills — never
+ * overloaded with brand color. Never invent a token without a shadcn home + a
+ * design-token-hex → oklch conversion (guarded by src/theme/tokens.test.ts).
+ * ============================================================================
+ */
+
+/* Display serif (Fraunces) · body (Inter) · mono (JetBrains Mono). Matches the
+   design. Self-hostable later; a webfont import keeps the port faithful now. */
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;450;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+
+@theme inline {
+  /* Fonts */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Core shadcn semantics */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warn: var(--warn);
+  --color-warn-foreground: var(--warn-foreground);
+  --color-info: var(--info);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Extended surface + ink hierarchy (the fuller scale) */
+  --color-bg-tint: var(--bg-tint);
+  --color-surface-2: var(--surface-2);
+  --color-surface-hover: var(--surface-hover);
+  --color-elevated: var(--elevated);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-line-strong: var(--line-strong);
+
+  /* Primary (terracotta) extended */
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-press: var(--primary-press);
+  --color-primary-soft: var(--primary-soft);
+
+  /* Secondary brand (verdigris) — the scarce antiquity differentiator */
+  --color-secondary-brand: var(--secondary-brand);
+  --color-secondary-brand-foreground: var(--secondary-brand-foreground);
+  --color-secondary-brand-hover: var(--secondary-brand-hover);
+  --color-secondary-brand-soft: var(--secondary-brand-soft);
+
+  /* Soft status tints */
+  --color-success-soft: var(--success-soft);
+  --color-warn-soft: var(--warn-soft);
+  --color-destructive-soft: var(--destructive-soft);
+
+  /* Lit-material edge highlight */
+  --color-edge-highlight: var(--edge-highlight);
+
+  /* Overlay scrim (Dialog/Sheet backdrop) — themed, not pure black */
+  --color-scrim: var(--scrim);
+
+  /* Entity-type palette → chart slots */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Location vocabulary (honest local/self/managed badge) */
+  --color-loc-local: var(--loc-local);
+  --color-loc-self: var(--loc-self);
+  --color-loc-remote: var(--loc-remote);
+
+  /* Brain OWNED-vs-SHARED color language: an OWNED brain rests on the
+     terracotta identity ("yours"); a SHARED-WITH-ME brain reads verdigris
+     (collaboration/knowledge). Exposed as Tailwind utilities (text-/border-/bg-). */
+  --color-brain-owned: var(--brain-owned);
+  --color-brain-shared: var(--brain-shared);
+
+  /* Radius scale — adopt the 12px system (see DESIGN-SYSTEM.md).
+     --radius = 12px; the derived steps mirror the -sm/-lg/-pill. */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: var(--radius);
+  --radius-xl: 18px;
+  --radius-pill: var(--radius-pill);
+
+  /* Shadow scale (warm-black; the lit-material depth) */
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-pop: var(--shadow-pop);
+}
+
+/* ---- Light "Paper" theme (default :root) ---------------------------------
+   The app boots dark (<html class="dark">) but :root now carries REAL light
+   values so the runtime toggle flips to a genuine Paper theme, not a stub. */
+:root {
+  --radius: 0.75rem; /* 12px */
+  --radius-pill: 999px;
+
+  --background: oklch(0.9645 0.0098 87.47);
+  --foreground: oklch(0.2574 0.0343 93.13);
+
+  --card: oklch(0.991 0.0041 91.45);
+  --card-foreground: oklch(0.2574 0.0343 93.13);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2574 0.0343 93.13);
+
+  --primary: oklch(0.5184 0.1391 40.44);
+  --primary-foreground: oklch(1 0 0);
+  --primary-hover: oklch(0.4648 0.1278 40.19);
+  --primary-press: oklch(0.4192 0.1137 40.63);
+  --primary-soft: oklch(0.5184 0.1391 40.44 / 8.6%);
+
+  /* shadcn neutral secondary/muted/accent — NOT brand color */
+  --secondary: oklch(0.9673 0.0111 89.72);
+  --secondary-foreground: oklch(0.2574 0.0343 93.13);
+  --muted: oklch(0.9673 0.0111 89.72);
+  --muted-foreground: oklch(0.4961 0.0284 83.32);
+  --accent: oklch(0.9374 0.0181 89.36);
+  --accent-foreground: oklch(0.2574 0.0343 93.13);
+
+  /* verdigris brand secondary */
+  --secondary-brand: oklch(0.5349 0.0668 175.13);
+  --secondary-brand-foreground: oklch(1 0 0);
+  --secondary-brand-hover: oklch(0.4832 0.0616 174.32);
+  --secondary-brand-soft: oklch(0.5349 0.0668 175.13 / 8.6%);
+
+  --destructive: oklch(0.574 0.1477 30.82);
+  --destructive-foreground: oklch(1 0 0);
+  --destructive-soft: oklch(0.574 0.1477 30.82 / 7.8%);
+  --success: oklch(0.575 0.1242 139.32);
+  --success-foreground: oklch(1 0 0);
+  --success-soft: oklch(0.575 0.1242 139.32 / 8.6%);
+  --warn: oklch(0.6209 0.1185 67.64);
+  --warn-foreground: oklch(1 0 0);
+  --warn-soft: oklch(0.6209 0.1185 67.64 / 8.6%);
+  --info: oklch(0.5673 0.0842 232.69);
+
+  --border: oklch(0.8409 0.0289 86.65);
+  --input: oklch(0.7499 0.0381 87.81);
+  --ring: oklch(0.5487 0.1335 40.05 / 33.3%);
+
+  /* Extended surface + ink hierarchy */
+  --bg-tint: oklch(0.9495 0.014 88.68);
+  --surface-2: oklch(0.9673 0.0111 89.72);
+  --surface-hover: oklch(0.9374 0.0181 89.36);
+  --elevated: oklch(1 0 0);
+  --ink-soft: oklch(0.3735 0.029 88.25);
+  --ink-faint: oklch(0.6062 0.0385 87.06);
+  --line-strong: oklch(0.7815 0.0336 87.3);
+
+  /* Overlay scrim — the light value #3a2f1c40 (a warm ink, 25% — NOT
+     pure black), paired with a 2px backdrop-blur on the Dialog/Sheet overlay. */
+  --scrim: oklch(0.312 0.0348 80.58 / 25.1%);
+
+  /* Lit-material edge highlight + warm shadow scale. */
+  --edge-highlight: oklch(1 0 0 / 80%);
+  --shadow-sm: 0 1px 3px oklch(0 0 0 / 10.2%), 0 1px 2px oklch(0 0 0 / 7.1%);
+  --shadow-md: 0 8px 26px -12px oklch(0 0 0 / 18%), 0 2px 6px oklch(0 0 0 / 7.8%);
+  --shadow-lg: 0 24px 60px -18px oklch(0 0 0 / 20%), 0 4px 12px oklch(0 0 0 / 10.2%);
+  --shadow-pop: 0 18px 44px -14px oklch(0 0 0 / 22%), 0 3px 10px oklch(0 0 0 / 12.2%);
+
+  /* Entity-type palette */
+  --chart-1: oklch(0.5184 0.1391 40.44);
+  --chart-2: oklch(0.5349 0.0668 175.13);
+  --chart-3: oklch(0.601 0.1042 75.87);
+  --chart-4: oklch(0.5536 0.0908 327.42);
+  --chart-5: oklch(0.5558 0.0899 134.93);
+
+  /* Location vocabulary */
+  --loc-local: oklch(0.5184 0.1391 40.44);
+  --loc-self: oklch(0.4961 0.0284 83.32);
+  --loc-remote: oklch(0.5349 0.0668 175.13);
+
+  /* Brain ownership vocabulary: OWNED = the terracotta identity ("yours",
+     shares --loc-local); SHARED-WITH-ME = verdigris collaboration (shares
+     --loc-remote / --secondary-brand). Edge-accents + badges, legible on --card. */
+  --brain-owned: oklch(0.5184 0.1391 40.44);
+  --brain-shared: oklch(0.5349 0.0668 175.13);
+
+  color-scheme: light;
+}
+
+/* ---- Dark theme (default at boot: <html class="dark">) -------------------- */
+.dark {
+  --background: oklch(0.1602 0.0157 88.91);
+  --foreground: oklch(0.9535 0.0131 82.4);
+
+  --card: oklch(0.2323 0.0175 86.82);
+  --card-foreground: oklch(0.9535 0.0131 82.4);
+  --popover: oklch(0.2739 0.0252 90.68);
+  --popover-foreground: oklch(0.9535 0.0131 82.4);
+
+  --primary: oklch(0.593 0.1417 41.03);
+  --primary-foreground: oklch(0.1678 0.0185 59.35);
+  --primary-hover: oklch(0.6446 0.1363 42.01);
+  --primary-press: oklch(0.5298 0.1322 40.61);
+  --primary-soft: oklch(0.593 0.1417 41.03 / 13.3%);
+
+  --secondary: oklch(0.2626 0.0192 84.45);
+  --secondary-foreground: oklch(0.9535 0.0131 82.4);
+  --muted: oklch(0.2626 0.0192 84.45);
+  --muted-foreground: oklch(0.7022 0.0361 86.3);
+  --accent: oklch(0.2878 0.0225 84.41);
+  --accent-foreground: oklch(0.9535 0.0131 82.4);
+
+  --secondary-brand: oklch(0.6321 0.0495 175.03);
+  --secondary-brand-foreground: oklch(0.1774 0.0136 169.62);
+  --secondary-brand-hover: oklch(0.6901 0.0503 174.17);
+  --secondary-brand-soft: oklch(0.6321 0.0495 175.03 / 13.3%);
+
+  --destructive: oklch(0.6662 0.1476 28.66);
+  --destructive-foreground: oklch(1 0 0);
+  --destructive-soft: oklch(0.6662 0.1476 28.66 / 11%);
+  --success: oklch(0.7049 0.1118 136.48);
+  --success-foreground: oklch(1 0 0);
+  --success-soft: oklch(0.7049 0.1118 136.48 / 12.2%);
+  --warn: oklch(0.7595 0.1125 68.12);
+  --warn-foreground: oklch(0.1678 0.0185 59.35);
+  --warn-soft: oklch(0.7595 0.1125 68.12 / 11%);
+  --info: oklch(0.6892 0.0763 235.31);
+
+  --border: oklch(0.4312 0.0436 88.3 / 27.8%);
+  --input: oklch(0.4824 0.0513 88.87);
+  --ring: oklch(0.593 0.1417 41.03 / 40%);
+
+  --bg-tint: oklch(0.1876 0.016 89.89);
+  --surface-2: oklch(0.2626 0.0192 84.45);
+  --surface-hover: oklch(0.2878 0.0225 84.41);
+  --elevated: oklch(0.2739 0.0252 90.68);
+  --ink-soft: oklch(0.8364 0.0298 82.58);
+  --ink-faint: oklch(0.5882 0.034 88.41);
+  --line-strong: oklch(0.493 0.0511 88.89 / 43.9%);
+
+  --edge-highlight: oklch(1 0 0 / 5.9%);
+  /* Overlay scrim — the dark value #0009 (black 60%) + 2px backdrop-blur. */
+  --scrim: oklch(0 0 0 / 60%);
+  /* Warm-black shadow scale — the exact alphas (#0007/#0005, #000c/#0008,
+     #000e/#000a). An earlier port softened these a few % and lost the
+     lit-material depth; shadowScale.test.ts now guards them. */
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 46.7%), 0 1px 1px oklch(0 0 0 / 33.3%);
+  --shadow-md: 0 8px 24px -8px oklch(0 0 0 / 80%), 0 2px 6px oklch(0 0 0 / 53.3%);
+  --shadow-lg: 0 28px 64px -18px oklch(0 0 0 / 93.3%), 0 8px 20px -10px oklch(0 0 0 / 66.7%);
+  --shadow-pop: 0 20px 48px -14px oklch(0 0 0 / 93.3%), 0 4px 12px oklch(0 0 0 / 66.7%);
+
+  --chart-1: oklch(0.593 0.1417 41.03);
+  --chart-2: oklch(0.6321 0.0495 175.03);
+  --chart-3: oklch(0.7153 0.1092 77.5);
+  --chart-4: oklch(0.6715 0.0818 327.17);
+  --chart-5: oklch(0.6859 0.0979 135.51);
+
+  --loc-local: oklch(0.593 0.1417 41.03);
+  --loc-self: oklch(0.7022 0.0361 86.3);
+  --loc-remote: oklch(0.6321 0.0495 175.03);
+
+  /* Brain ownership vocabulary — dark-appropriate: OWNED = terracotta
+     (--loc-local dark); SHARED-WITH-ME = verdigris (--loc-remote / brand dark). */
+  --brain-owned: oklch(0.593 0.1417 41.03);
+  --brain-shared: oklch(0.6321 0.0495 175.03);
+
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  /* Global horizontal-overflow safety net (mobile shell). Any single
+     overflowing element used to cause whole-page horizontal scroll on a phone;
+     this clips it at the document edge. `clip` (NOT `hidden`) is deliberate: it
+     does NOT establish a scroll container, so the sticky Topbar / tab strip /
+     chat composer keep sticking to the viewport, and it never coerces overflow-y.
+     This is a safety net, not a license to overflow — the per-screen waves still
+     fix the root causes. Regions that scroll horizontally BY DESIGN (code blocks,
+     the graph, the mobile tab strip) own their own scroll box, which is unaffected. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.55;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  /* Ambient warmth — a faint radial glow, matched to theme (terracotta + a hint
+     of verdigris). Fixed, behind content, pointer-transparent. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(60rem 40rem at 78% -10%, var(--primary-soft), transparent 60%),
+      radial-gradient(50rem 40rem at 0% 110%, var(--secondary-brand-soft), transparent 55%);
+  }
+
+  /* Serif display face for headings/greeting (the knowledge/wiki feel). */
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background: var(--primary-soft);
+    color: var(--foreground);
+  }
+}
+
+@layer components {
+  /* Hide the scrollbar while keeping the element scrollable — used by the mobile
+     BrainTabStrip so all four tabs are swipe-reachable at 360px without a
+     visible bar spoiling the chrome. Cross-browser: Firefox + IE/legacy Edge use
+     the standard/vendor props; WebKit/Blink hide the ::-webkit-scrollbar. */
+  .scrollbar-none {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE / legacy Edge */
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none; /* WebKit / Blink */
+  }
+
+  /* Cloudscape's "awsui-key-label": a small-caps, muted metadata label. */
+  .key-label {
+    @apply text-xs font-medium uppercase tracking-wide text-muted-foreground;
+  }
+
+  /* Keyboard-key cap `.kbd`: a small mono key on a
+     neutral fill with a stronger hairline. Use on <kbd> for shortcut hints (⌘K, Esc, ↵). */
+  .kbd {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: 6px;
+    border: 1px solid var(--line-strong);
+    background: var(--secondary);
+    color: var(--muted-foreground);
+  }
+
+  /* Display serif utility — headings, greetings, wordmark. */
+  .font-display {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  /* Lit-material card highlight: a 1px inner top edge that makes a raised
+     surface read as catching light. Pair with a shadow utility. */
+  .edge-highlight {
+    box-shadow: inset 0 1px 0 var(--edge-highlight);
+  }
+
+  /* The default Card material — the `.card` box-shadow: the inset top-edge
+     highlight AND the drop shadow in ONE declaration, so cards read as lit
+     raised paper, not a flat fill. Baked into the shadcn Card so EVERY card
+     gets it (the opt-in `.edge-highlight` was never applied app-wide, and a
+     separate `shadow-sm` would override the inset layer). */
+  .card-lit {
+    box-shadow: inset 0 1px 0 var(--edge-highlight), var(--shadow-sm);
+  }
+
+  /* Soft terracotta focus glow for interactive surfaces that opt in. */
+  .focus-glow {
+    box-shadow:
+      0 0 0 1px var(--ring),
+      0 0 14px -3px var(--ring);
+  }
+
+  /* Rendered markdown (chat answers + wiki pages). Owned via the typography
+     plugin; links use the terracotta primary, code the muted fill. */
+  .stoa-markdown {
+    @apply prose max-w-none dark:prose-invert;
+    /* Headings in the display serif (Fraunces) — the `.prose h1/h2`
+       render in serif, not Inter; the port's Inter headings were a
+       visible knowledge-feel regression on wiki pages + answers. */
+    @apply prose-headings:font-serif prose-headings:font-semibold prose-headings:tracking-tight;
+    @apply prose-a:text-primary prose-a:no-underline hover:prose-a:underline;
+    @apply prose-code:rounded prose-code:bg-muted prose-code:px-1 prose-code:py-0.5;
+    @apply prose-code:before:content-none prose-code:after:content-none;
+    @apply prose-pre:bg-muted prose-pre:border prose-pre:border-border;
+    /* Terracotta-left-border italic blockquote: a 2px primary
+       rule, italic, muted ink — not the typography plugin's default gray bar. */
+    @apply prose-blockquote:border-l-2 prose-blockquote:border-primary;
+    @apply prose-blockquote:pl-3.5 prose-blockquote:italic prose-blockquote:font-normal;
+    @apply prose-blockquote:text-muted-foreground;
+    /* Blockquotes carry no typographic quote marks — strip the plugin's default. */
+    @apply prose-blockquote:before:content-none prose-blockquote:after:content-none;
+  }
+}
+
+/* ============================================================================
+   Ported v2 design patterns (2026-07-13/14) — the vocabulary the reworked
+   app is built on. Each is token-driven; screens are rebuilt with these
+   + shadcn components. Kept CSS-only where the design was CSS-only so the
+   port stays a paste-the-values job. Motifs honor reduced-motion (global).
+   ============================================================================ */
+
+/* ---- Save-delight: the ingest "it's in your brain" celebration ---- */
+@keyframes stoa-pop-in {
+  0% { transform: scale(0); }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+@keyframes stoa-ring-out {
+  0% { transform: scale(0.6); opacity: 0.6; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+.pop-in { animation: stoa-pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+.ring-out { animation: stoa-ring-out 1s ease-out forwards; }
+
+/* ---- Scroll-reveal (landing) — fade + rise in, then persist ---- */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---- Retrieval-transparency trace: the animated "how stoa found this" edge ---- */
+@keyframes stoa-trace-draw {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+.trace-edge {
+  stroke-dasharray: 100;
+  animation: stoa-trace-draw 0.7s ease forwards;
+}
+
+/* ---- Meander (Greek-key) motif — antiquity texture, used SPARINGLY on hero / section
+   dividers only, never as chrome. Verdigris (the scarce brand secondary), low opacity, a
+   deliberate design decision. The Meander component sets the path. */
+.meander { color: var(--secondary-brand); opacity: 0.4; }
+:root .meander { opacity: 0.5; } /* the Paper theme lifts it slightly for legibility */
+.dark .meander { opacity: 0.4; }
+
+/* ---- Status dot pulse for "live" states ---- */
+@keyframes stoa-pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.dot-live { animation: stoa-pulse-dot 1.4s ease-in-out infinite; }
+
+/* ---- Inline citation marker — the superscript terracotta chip. Sits inline in prose to
+   point at a numbered source; a soft terracotta tint that fills solid on hover. Text uses
+   --primary-hover in dark (the lifted, legible terracotta), --primary in light (see the
+   :root / .dark overrides below). CSS-only so it can drop into rendered markdown; the
+   CiteMarker component wraps it as a button when clickable. */
+.cite-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  margin: 0 1px;
+  border-radius: 5px;
+  background: color-mix(in oklab, var(--primary) 22%, transparent);
+  color: var(--primary-hover);
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  vertical-align: text-top;
+  border: 0;
+  transition: background 0.12s, color 0.12s, box-shadow 0.12s;
+}
+.cite-marker:hover {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.cite-marker:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--ring);
+}
+/* In the light "Paper" theme --primary is already the legible fired-brick — use it directly. */
+:root .cite-marker { color: var(--primary); }
+.dark .cite-marker { color: var(--primary-hover); }
+
+/* ---- Skeleton shimmer — a moving warm gradient sweep, NOT an opacity pulse. The sweep
+   travels across the surface-2 → surface-hover → surface-2 gradient, reading as light
+   passing over loading paper. Applied by the shadcn Skeleton. */
+@keyframes stoa-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--surface-2) 25%,
+    var(--surface-hover) 37%,
+    var(--surface-2) 63%
+  );
+  background-size: 200% 100%;
+  animation: stoa-shimmer 1.4s ease-in-out infinite;
+}
+
+/* ---- Cite-target flash — the brief highlight on the Sources row an inline `[n]` marker scrolls to
+   (Interact tab). A single ~1s pulse of the soft primary tint that fades back out, so the eye lands
+   on the right source without a jarring, lingering highlight. Added on click and removed after the
+   pulse so it can re-trigger on a later click. Uses the shared `--primary-soft` token (never a
+   hard-coded colour) so it reads correctly in both Paper and dark themes. */
+@keyframes cite-flash {
+  0% { background-color: var(--primary-soft); }
+  100% { background-color: transparent; }
+}
+.cite-target-flash {
+  animation: cite-flash 1s ease-out;
+  border-radius: 10px;
+  /* Drop the focus outline we set programmatically (tabindex=-1 + focus()) — the flash IS the
+     affordance here; we don't want a stray focus ring lingering on the row. */
+  outline: none;
+}
+
+/* Reduced motion: neutralize the CSS-only motifs (framer-motion handled globally
+   by <MotionConfig reducedMotion="user">). Reduced-motion users still get the instant scroll +
+   focus (the wayfinding), just no animated pulse. */
+@media (prefers-reduced-motion: reduce) {
+  .pop-in,
+  .ring-out,
+  .trace-edge,
+  .dot-live,
+  .reveal,
+  .cite-target-flash,
+  .skeleton-shimmer {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

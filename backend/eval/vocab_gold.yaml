@@ -1,0 +1,147 @@
+# Feature F — self-building-vocabulary canonicalization GOLD (functional exit gate, deterministic tier).
+#
+# Authored BY CONSTRUCTION from the DOCUMENTED normalization rule (see stoa/vocab.py),
+# NOT by reading the implementation's output. The one and only auto-merge the engine performs is a
+# deterministic NORMALIZATION TWIN fold: case + trim + (snake_case | camelCase | hyphen-case | spaces)
+# -> single spaces + a light singular/plural fold. A SEMANTIC synonym (company->organization,
+# individual->person) is NEVER auto-merged — at most it is *suggested* (that path needs real embeddings
+# = RUN_EVAL, so it is out of the deterministic tier).
+#
+# The engine ships these schema.org-aligned SEED entity types; a format twin of one of them folds ONTO
+# the seed, everything else becomes a new proposed type. (Relation types are NOT seeded.)
+seed_entity_types: [Person, Organization, Location, Event, Concept, Document, Product, Topic, Task, Thing]
+
+domains: [legal, medical, personal, code, recipe]
+
+# --- format_twin_groups: every member MUST canonicalize to ONE type (the safe deterministic auto-merge).
+#     `onto_seed` (optional) = the seed the group folds onto (a normalization twin of a seed label);
+#     absent => the group folds onto a single freshly-created proposed type. One group per domain min.
+entity_twin_groups:
+  - {family: person,       domain: personal, onto_seed: Person, members: [Person, person, PERSON, persons]}
+  - {family: statute,      domain: legal,    members: [Statute, statute, STATUTE, statutes]}
+  - {family: symptom,      domain: medical,  members: [Symptom, symptom, symptoms]}
+  - {family: function,     domain: code,     members: [Function, function, functions]}
+  - {family: ingredient,   domain: recipe,   members: [Ingredient, ingredient, INGREDIENT, ingredients]}
+  - {family: organization, domain: personal, onto_seed: Organization, members: [Organization, organization, organizations]}
+
+# --- semantic_synonym_pairs (RUN_EVAL only): a raw label that is a genuine SEMANTIC synonym of a SEED
+#     entity type but NOT a normalization twin of it (so step-1 can't fold it) → with REAL embeddings the
+#     engine must SUGGEST a merge (action merge_suggested, or aliased) toward that seed. The fake hash
+#     embedder is near-orthogonal so this is invisible to the deterministic tier — it's the F
+#     merge-suggestion-recall RUN_EVAL cell (bar: recall >= 0.80). `onto_seed` is the expected seed target.
+#     Constructed from the seed definitions (stoa/vocab.py _SEED_ENTITY_TYPES), NOT the impl output.
+semantic_synonym_pairs:
+  - {raw: company,     onto_seed: Organization, domain: personal}
+  - {raw: corporation, onto_seed: Organization, domain: legal}
+  - {raw: firm,        onto_seed: Organization, domain: legal}
+  - {raw: institution, onto_seed: Organization, domain: personal}
+  - {raw: human,       onto_seed: Person,       domain: personal}
+  - {raw: individual,  onto_seed: Person,       domain: personal}
+  - {raw: venue,       onto_seed: Location,     domain: personal}
+  - {raw: article,     onto_seed: Document,     domain: legal}
+  - {raw: report,      onto_seed: Document,     domain: medical}
+  - {raw: merchandise, onto_seed: Product,      domain: recipe}
+  - {raw: happening,   onto_seed: Event,        domain: personal}
+  - {raw: gadget,      onto_seed: Product,      domain: code}
+
+# --- relation_twin_groups: relation-label format twins (snake/camel/hyphen/space). Fold to one type.
+relation_twin_groups:
+  - {family: works_at,        domain: personal, members: [works_at, worksAt, "works at", works-at, WorksAt]}
+  - {family: governed_by,     domain: legal,    members: [governed_by, governedBy, "governed by", governed-by]}
+  - {family: diagnosed_with,  domain: medical,  members: [diagnosed_with, diagnosedWith, "diagnosed with"]}
+  - {family: depends_on,      domain: code,     members: [depends_on, dependsOn, "depends on", depends-on]}
+  - {family: requires,        domain: recipe,   members: [requires, Requires, REQUIRES]}
+
+# --- entity_distinct_pairs: labels that MUST NOT auto-merge (different concept / granularity).
+#     The OVER-MERGE guard. Each pair's two members are DIFFERENT concepts (and different normalized
+#     forms), so a correct engine keeps them as two distinct types.
+entity_distinct_pairs:
+  - {a: Author, b: Editor, domain: legal, why: "distinct roles — must not merge"}
+  - {a: individual, b: person, domain: personal, why: "individual is NOT a normalization twin of person"}
+  - {a: Plaintiff, b: Defendant, domain: legal, why: "opposite parties"}
+  - {a: employer, b: employee, domain: personal, why: "distinct roles"}
+  - {a: symptom, b: diagnosis, domain: medical, why: "a sign vs a conclusion"}
+  - {a: physician, b: patient, domain: medical, why: "distinct roles"}
+  - {a: class, b: instance, domain: code, why: "type vs value"}
+  - {a: interface, b: implementation, domain: code, why: "contract vs realization"}
+  - {a: ingredient, b: utensil, domain: recipe, why: "consumed vs tool"}
+  - {a: teaspoon, b: tablespoon, domain: recipe, why: "distinct units of measure"}
+
+# --- relation_distinct_pairs: opposite-DIRECTION relations. A direction flip is a DISTINCT relation and
+#     MUST NOT auto-merge (relation-direction pairs).
+relation_distinct_pairs:
+  - {a: employed_by, b: employs, domain: personal, why: "direction"}
+  - {a: parent_of, b: child_of, domain: personal, why: "direction"}
+  - {a: represents, b: represented_by, domain: legal, why: "direction"}
+  - {a: imports, b: imported_by, domain: code, why: "direction"}
+  - {a: calls, b: called_by, domain: code, why: "direction"}
+
+# --- census: a broad cross-domain label list (the ~150 with a gold canonical `family`). Labels that
+#     share a `family` are the SAME concept; distinct families are distinct concepts. Feeds the
+#     auto-merge-precision run (every auto-alias must be a normalization twin) + the census count.
+#     Kept to clearly-distinct family words per domain so no two different families are normalization twins.
+labels:
+  # legal (single-token, distinct concepts)
+  - {raw: Plaintiff, domain: legal, family: plaintiff}
+  - {raw: Defendant, domain: legal, family: defendant}
+  - {raw: Witness, domain: legal, family: witness}
+  - {raw: Jurisdiction, domain: legal, family: jurisdiction}
+  - {raw: Verdict, domain: legal, family: verdict}
+  - {raw: Contract, domain: legal, family: contract}
+  - {raw: Clause, domain: legal, family: clause}
+  - {raw: Precedent, domain: legal, family: precedent}
+  - {raw: Attorney, domain: legal, family: attorney}
+  - {raw: Statute, domain: legal, family: statute}
+  - {raw: Deposition, domain: legal, family: deposition}
+  - {raw: Injunction, domain: legal, family: injunction}
+  # medical
+  - {raw: Diagnosis, domain: medical, family: diagnosis}
+  - {raw: Symptom, domain: medical, family: symptom}
+  - {raw: Medication, domain: medical, family: medication}
+  - {raw: Dosage, domain: medical, family: dosage}
+  - {raw: Physician, domain: medical, family: physician}
+  - {raw: Patient, domain: medical, family: patient}
+  - {raw: Allergy, domain: medical, family: allergy}
+  - {raw: Procedure, domain: medical, family: procedure}
+  - {raw: Prognosis, domain: medical, family: prognosis}
+  - {raw: Vaccine, domain: medical, family: vaccine}
+  - {raw: Pathogen, domain: medical, family: pathogen}
+  - {raw: Biomarker, domain: medical, family: biomarker}
+  # personal (some fold onto seeds by normalization twin)
+  - {raw: person, domain: personal, family: person, onto_seed: Person}
+  - {raw: organization, domain: personal, family: organization, onto_seed: Organization}
+  - {raw: individual, domain: personal, family: individual}
+  - {raw: employer, domain: personal, family: employer}
+  - {raw: employee, domain: personal, family: employee}
+  - {raw: Colleague, domain: personal, family: colleague}
+  - {raw: Neighbor, domain: personal, family: neighbor}
+  - {raw: Sibling, domain: personal, family: sibling}
+  - {raw: Mentor, domain: personal, family: mentor}
+  - {raw: Hobby, domain: personal, family: hobby}
+  - {raw: Residence, domain: personal, family: residence}
+  # code
+  - {raw: Function, domain: code, family: function}
+  - {raw: Variable, domain: code, family: variable}
+  - {raw: Module, domain: code, family: module}
+  - {raw: Class, domain: code, family: class}
+  - {raw: Instance, domain: code, family: instance}
+  - {raw: Interface, domain: code, family: interface}
+  - {raw: Repository, domain: code, family: repository}
+  - {raw: Dependency, domain: code, family: dependency}
+  - {raw: Exception, domain: code, family: exception}
+  - {raw: Compiler, domain: code, family: compiler}
+  - {raw: Endpoint, domain: code, family: endpoint}
+  - {raw: Middleware, domain: code, family: middleware}
+  # recipe
+  - {raw: Ingredient, domain: recipe, family: ingredient}
+  - {raw: Utensil, domain: recipe, family: utensil}
+  - {raw: Technique, domain: recipe, family: technique}
+  - {raw: Seasoning, domain: recipe, family: seasoning}
+  - {raw: Marinade, domain: recipe, family: marinade}
+  - {raw: Garnish, domain: recipe, family: garnish}
+  - {raw: Cookware, domain: recipe, family: cookware}
+  - {raw: Teaspoon, domain: recipe, family: teaspoon}
+  - {raw: Tablespoon, domain: recipe, family: tablespoon}
+  - {raw: Portion, domain: recipe, family: portion}
+  - {raw: Preheat, domain: recipe, family: preheat}
+  - {raw: Simmer, domain: recipe, family: simmer}

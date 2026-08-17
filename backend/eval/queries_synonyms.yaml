@@ -1,0 +1,411 @@
+# stoa SYNONYM-REFERENCED SUBGRAPH-RECOVERY eval set — the vector-node-seeding (Feature G1) gate.
+#
+# DATA, not code. Pairs with eval/corpus_synonyms/ (8 short synthetic docs). Every query is a genuine
+# multi-hop: it is answerable ONLY by bridging TWO docs through a shared bridge entity. In the
+# ESTABLISHING doc the entity is introduced by its canonical NAME (e.g. "Project Helios"); in the
+# SYNONYM doc that same entity is referred to ONLY by a paraphrase (e.g. "the flagship clean-energy
+# program") — the canonical name string is ABSENT from the synonym doc (verified, case-insensitive).
+# The answer needs a fact from the establishing doc AND a fact from the synonym doc.
+#
+# This is what makes vector node-seeding matter: a substring-only seed on the question keywords misses
+# the synonym-referenced entity in the second doc; only an embedding-based (semantic) seed recovers it
+# and lets graph traversal assemble both hops.
+#
+# Each query names BOTH gold docs (relevant_source_ids), passage-level gold (a verbatim `quote` per hop),
+# and a custom `bridge:` block (canonical_name / synonym_phrase / establishing_doc / synonym_doc) that the
+# integrity test checks. The EvalSet loader ignores the unknown `bridge` field.
+#
+# seed_k is LOW on purpose (anti-saturation): the synonym-referenced hop must fall below the cutoff for a
+# substring-only seed, so the improvement from semantic seeding is actually observable.
+
+corpus_snapshot: "2026-08-12-synonyms"
+seed_k: 5
+
+queries:
+  # =====================================================================================
+  # CLUSTER A — Project Helios (clean-energy program). Establishing = helios-program-charter-spec.md
+  # (canonical names); synonym = q4-strategy-offsite-narrative.md (paraphrases only, no canonical name).
+  # =====================================================================================
+
+  - id: syn-01
+    question: "The flagship clean-energy program that leadership pushed to a Q4 launch — how much dispatchable battery storage is it chartered to deliver, and by when?"
+    content_type: narrative
+    relevant_source_ids: ["helios-program-charter-spec.md", "q4-strategy-offsite-narrative.md"]
+    expected_answer_points:
+      - "400 MWh of dispatchable battery storage"
+      - "by the end of next year"
+      - "The 'flagship clean-energy program' is Project Helios; the charter sets the 400 MWh target."
+    multi_hop: true
+    graph_dependent: true
+    must_cite: true
+    gold_passages:
+      - source: "helios-program-charter-spec.md"
+        quote: "Project Helios is Aurora Grid Systems' flagship grid-scale energy program, chartered to deliver 400 MWh"
+      - source: "q4-strategy-offsite-narrative.md"
+        quote: "leadership agreed to push the public launch to Q4 and, in the same session, doubled the program budget to $600 million"
+    bridge:
+      canonical_name: "Project Helios"
+      synonym_phrase: "flagship clean-energy program"
+      establishing_doc: "helios-program-charter-spec.md"
+      synonym_doc: "q4-strategy-offsite-narrative.md"
+
+  - id: syn-02
+    question: "How many acres of leased land sit under the desert storage site that broke ground in March, according to the program charter?"
+    content_type: spec
+    relevant_source_ids: ["helios-program-charter-spec.md", "q4-strategy-offsite-narrative.md"]
+    expected_answer_points:
+      - "1,200 acres of leased desert land"
+      - "The 'desert storage site' is the Sunfield Array named in the charter."
+    multi_hop: true
+    graph_dependent: true
+    must_cite: true
+    gold_passages:
+      - source: "helios-program-charter-spec.md"
+        quote: "The Sunfield Array is the program's anchor installation, sited on 1,200 acres of leased desert land."
+      - source: "q4-strategy-offsite-narrative.md"
+        quote: "the desert storage site broke ground in March"
+    bridge:
+      canonical_name: "Sunfield Array"
+      synonym_phrase: "the desert storage site"
+      establishing_doc: "helios-program-charter-spec.md"
+      synonym_doc: "q4-strategy-offsite-narrative.md"
+
+  - id: syn-03
+    question: "Who holds final technical sign-off for the program whose lead technologist flagged a panel single-supplier risk at the offsite?"
+    content_type: narrative
+    relevant_source_ids: ["helios-program-charter-spec.md", "q4-strategy-offsite-narrative.md"]
+    expected_answer_points:
+      - "Priya Venkatesan"
+      - "The 'lead technologist' at the offsite is Priya Venkatesan, who holds charter sign-off."
+    multi_hop: true
+    graph_dependent: true
+    must_cite: true
+    gold_passages:
+      - source: "helios-program-charter-spec.md"
+        quote: "Priya Venkatesan authored this charter and holds final technical sign-off for Project Helios."
+      - source: "q4-strategy-offsite-narrative.md"
+        quote: "Our lead technologist flagged that a single-supplier dependency on the photovoltaic modules is the largest schedule risk we carry"
+    bridge:
+      canonical_name: "Priya Venkatesan"
+      synonym_phrase: "our lead technologist"
+      establishing_doc: "helios-program-charter-spec.md"
+      synonym_doc: "q4-strategy-offsite-narrative.md"
+
+  - id: syn-04
+    question: "What MVA rating does the charter give the grid-tie converter that the board ordered a spare of?"
+    content_type: spec
+    relevant_source_ids: ["helios-program-charter-spec.md", "q4-strategy-offsite-narrative.md"]
+    expected_answer_points:
+      - "4.2 MVA"
+      - "The 'grid-tie converter' is the Halcyon inverter specified in the charter."
+    multi_hop: true
+    graph_dependent: true
+    must_cite: true
+    gold_passages:
+      - source: "helios-program-charter-spec.md"
+        quote: "Grid interconnection is handled by the Halcyon inverter, a utility-scale central inverter rated at\n4.2 MVA."
+      - source: "q4-strategy-offsite-narrative.md"
+        quote: "the board approved buying a second\ngrid-tie converter to hold as a hot spare"
+    bridge:
+      canonical_name: "Halcyon inverter"
+      synonym_phrase: "grid-tie converter"
+      establishing_doc: "helios-program-charter-spec.md"
+      synonym_doc: "q4-strategy-offsite-narrative.md"
+
+  # =====================================================================================
+  # CLUSTER B — Atlas Gateway (payments). Establishing = atlas-gateway-spec.md (canonical names);
+  # synonym = payments-incident-review-transcript.md (paraphrases only, no canonical name).
+  # =====================================================================================
+
+  - id: syn-05
+    question: "The payments front door that began returning 503s at 14:20 — what steady-state throughput is it specified to sustain?"
+    content_type: transcript
+    relevant_source_ids: ["atlas-gateway-spec.md", "payments-incident-review-transcript.md"]
+    expected_answer_points:
+      - "12,000 transactions per second"
+      - "The 'payments front door' is Atlas Gateway, spec'd at 12,000 TPS."
+    multi_hop: true
+    graph_dependent: true
+    must_cite: true
+    gold_passages:
+      - source: "atlas-gateway-spec.md"
+        quote: "It\nsustains a steady-state throughput of 12,000 transactions per second"
+      - source: "payments-incident-review-transcript.md"
+        quote: "At 14:20 the payments front door started returning 503s."
+    bridge:
+      canonical_name: "Atlas Gateway"
+      synonym_phrase: "the payments front door"
+      establishing_doc: "atlas-gateway-spec.md"
+      synonym_doc: "payments-incident-review-transcript.md"
+
+  - id: syn-06
+    question: "At what time does the nightly settlement job that silently skipped Tuesday's batch run, per the service spec?"
+    content_type: spec
+    relevant_source_ids: ["atlas-gateway-spec.md", "payments-incident-review-transcript.md"]
+    expected_answer_points:
+      - "02:00 UTC"
+      - "The 'nightly settlement job' is the Ledger Reconciler, which runs at 02:00 UTC."
+    multi_hop: true
+    graph_dependent: true
+    must_cite: true
+    gold_passages:
+      - source: "atlas-gateway-spec.md"
+        quote: "The Ledger Reconciler runs\nnightly at 02:00 UTC, reads the day's captured authorizations, and writes a signed settlement file per\nmerchant."
+      - source: "payments-incident-review-transcript.md"
+        quote: "we found the nightly settlement job had silently skipped Tuesday's batch."
+    bridge:
+      canonical_name: "Ledger Reconciler"
+      synonym_phrase: "the nightly settlement job"
+      establishing_doc: "atlas-gateway-spec.md"
+      synonym_doc: "payments-incident-review-transcript.md"
+
+  - id: syn-07
+    question: "Who owns the runbook for the service whose incident commander declared the SEV-2 at 14:35?"
+    content_type: transcript
+    relevant_source_ids: ["atlas-gateway-spec.md", "payments-incident-review-transcript.md"]
+    expected_answer_points:
+      - "Marcus Feldt"
+      - "The 'incident commander' ran an Atlas Gateway incident; Marcus Feldt owns that runbook."
+    multi_hop: true
+    graph_dependent: true
+    must_cite: true
+    gold_passages:
+      - source: "atlas-gateway-spec.md"
+        quote: "Marcus Feldt owns the Atlas Gateway runbook and is the escalation owner for any SEV affecting\nauthorization traffic."
+      - source: "payments-incident-review-transcript.md"
+        quote: "The incident commander declared a SEV-2 at 14:35 and pulled in the processor team."
+    bridge:
+      canonical_name: "Marcus Feldt"
+      synonym_phrase: "the incident commander"
+      establishing_doc: "atlas-gateway-spec.md"
+      synonym_doc: "payments-incident-review-transcript.md"
+
+  # =====================================================================================
+  # CLUSTER C — Brightwater Logistics (carrier partnership). Establishing = brightwater-partnership-email.md
+  # (canonical names); synonym = supply-chain-review-narrative.md (paraphrases only, no canonical name).
+  # =====================================================================================
+
+  - id: syn-08
+    question: "What on-time delivery SLA did our primary freight partner — the one that missed three December deliveries — commit to?"
+    content_type: email
+    relevant_source_ids: ["brightwater-partnership-email.md", "supply-chain-review-narrative.md"]
+    expected_answer_points:
+      - "99.9% on-time delivery SLA"
+      - "The 'primary freight partner' is Brightwater Logistics; its signed SLA is 99.9%."
+    multi_hop: true
+    graph_dependent: true
+    must_cite: true
+    gold_passages:
+      - source: "brightwater-partnership-email.md"
+        quote: "Brightwater Logistics commits to a 99.9% on-time\ndelivery SLA, with penalty credits triggered at anything below 99.5% in a rolling month."
+      - source: "supply-chain-review-narrative.md"
+        quote: "Our primary freight partner,\nonboarded earlier in the year, missed three scheduled deliveries during the holiday peak"
+    bridge:
+      canonical_name: "Brightwater Logistics"
+      synonym_phrase: "our primary freight partner"
+      establishing_doc: "brightwater-partnership-email.md"
+      synonym_doc: "supply-chain-review-narrative.md"
+
+  - id: syn-09
+    question: "The northern corridor that an ice storm closed for two days — which regional corridor does it carry, per the signed agreement?"
+    content_type: narrative
+    relevant_source_ids: ["brightwater-partnership-email.md", "supply-chain-review-narrative.md"]
+    expected_answer_points:
+      - "the Pacific Northwest corridor, from the Tacoma hub to the Canadian border"
+      - "The 'northern corridor' is the Cascade route defined in the agreement."
+    multi_hop: true
+    graph_dependent: true
+    must_cite: true
+    gold_passages:
+      - source: "brightwater-partnership-email.md"
+        quote: "the agreement anchors on the Cascade route, which carries our Pacific Northwest corridor from\nthe Tacoma hub up to the Canadian border."
+      - source: "supply-chain-review-narrative.md"
+        quote: "An ice storm closed the northern corridor for nearly\ntwo full days"
+    bridge:
+      canonical_name: "Cascade route"
+      synonym_phrase: "the northern corridor"
+      establishing_doc: "brightwater-partnership-email.md"
+      synonym_doc: "supply-chain-review-narrative.md"
+
+  - id: syn-10
+    question: "The account lead who secured backup trucks during the ice storm — what reroute authority does the partnership summary grant that person?"
+    content_type: email
+    relevant_source_ids: ["brightwater-partnership-email.md", "supply-chain-review-narrative.md"]
+    expected_answer_points:
+      - "authority to authorize expedited reroutes without a change order"
+      - "The 'account lead' is Elena Rojas, granted reroute authority in the summary."
+    multi_hop: true
+    graph_dependent: true
+    must_cite: true
+    gold_passages:
+      - source: "brightwater-partnership-email.md"
+        quote: "Elena Rojas has authority to\nauthorize expedited reroutes without a change order"
+      - source: "supply-chain-review-narrative.md"
+        quote: "Their account lead personally escalated\nthe weather closure, secured three backup trucks from a spot carrier"
+    bridge:
+      canonical_name: "Elena Rojas"
+      synonym_phrase: "their account lead"
+      establishing_doc: "brightwater-partnership-email.md"
+      synonym_doc: "supply-chain-review-narrative.md"
+
+  # =====================================================================================
+  # CLUSTER D — Titan Arm (robotics). Establishing = titan-robotics-spec.md (canonical names);
+  # synonym = factory-floor-standup-transcript.md (paraphrases only, no canonical name).
+  # =====================================================================================
+
+  - id: syn-11
+    question: "The new assembly arm that jammed on line 3 — what rated payload does its spec give it at full extension?"
+    content_type: transcript
+    relevant_source_ids: ["titan-robotics-spec.md", "factory-floor-standup-transcript.md"]
+    expected_answer_points:
+      - "25 kilograms at full extension"
+      - "The 'new assembly arm' is the Titan Arm, rated at 25 kg."
+    multi_hop: true
+    graph_dependent: true
+    must_cite: true
+    gold_passages:
+      - source: "titan-robotics-spec.md"
+        quote: "The Titan Arm\nprovides six degrees of freedom and a rated payload of 25 kilograms at full extension"
+      - source: "factory-floor-standup-transcript.md"
+        quote: "The new assembly arm jammed on line 3 right at shift change, about 05:40."
+    bridge:
+      canonical_name: "Titan Arm"
+      synonym_phrase: "the new assembly arm"
+      establishing_doc: "titan-robotics-spec.md"
+      synonym_doc: "factory-floor-standup-transcript.md"
+
+  - id: syn-12
+    question: "At what servo-loop frequency does the motion controller box that was firmware-updated overnight run, per the platform spec?"
+    content_type: spec
+    relevant_source_ids: ["titan-robotics-spec.md", "factory-floor-standup-transcript.md"]
+    expected_answer_points:
+      - "1 kHz closed-loop servo cycle"
+      - "The 'motion controller box' is the Bedrock controller, running a 1 kHz loop."
+    multi_hop: true
+    graph_dependent: true
+    must_cite: true
+    gold_passages:
+      - source: "titan-robotics-spec.md"
+        quote: "Real-time motion is governed by the Bedrock controller, a dedicated hardware unit running a 1 kHz\nclosed-loop servo cycle."
+      - source: "factory-floor-standup-transcript.md"
+        quote: "the motion controller box got a firmware update overnight as part of the scheduled\nmaintenance window"
+    bridge:
+      canonical_name: "Bedrock controller"
+      synonym_phrase: "the motion controller box"
+      establishing_doc: "titan-robotics-spec.md"
+      synonym_doc: "factory-floor-standup-transcript.md"
+
+  - id: syn-13
+    question: "Who owns the safety-certification package for the platform whose robotics lead approved the overnight rollback?"
+    content_type: transcript
+    relevant_source_ids: ["titan-robotics-spec.md", "factory-floor-standup-transcript.md"]
+    expected_answer_points:
+      - "Sana Okoro"
+      - "The 'robotics lead' is Sana Okoro, who owns the safety-certification package."
+    multi_hop: true
+    graph_dependent: true
+    must_cite: true
+    gold_passages:
+      - source: "titan-robotics-spec.md"
+        quote: "Sana Okoro owns the safety-certification\npackage and must approve any change to the servo firmware before it reaches a production cell."
+      - source: "factory-floor-standup-transcript.md"
+        quote: "The robotics lead already reviewed the logs this morning and approved the rollback."
+    bridge:
+      canonical_name: "Sana Okoro"
+      synonym_phrase: "the robotics lead"
+      establishing_doc: "titan-robotics-spec.md"
+      synonym_doc: "factory-floor-standup-transcript.md"
+
+  # =====================================================================================
+  # CLUSTER E — Meridian Array (radio astronomy). Establishing = meridian-array-spec.md (canonical
+  # names); synonym = observatory-commissioning-narrative.md (paraphrases only, no canonical name).
+  # =====================================================================================
+
+  - id: syn-14
+    question: "The new radio telescope that saw first light right after a winter storm — what angular resolution does its instrument specification give it?"
+    content_type: spec
+    relevant_source_ids: ["meridian-array-spec.md", "observatory-commissioning-narrative.md"]
+    expected_answer_points:
+      - "0.8 arcseconds"
+      - "The 'new radio telescope' is the Meridian Array; the spec sets an 0.8 arcsecond resolution."
+    multi_hop: true
+    graph_dependent: true
+    must_cite: true
+    gold_passages:
+      - source: "meridian-array-spec.md"
+        quote: "The Meridian Array delivers an angular resolution of 0.8 arcseconds across its 64-dish radio interferometer"
+      - source: "observatory-commissioning-narrative.md"
+        quote: "the new radio telescope saw first light on the second attempt"
+    bridge:
+      canonical_name: "Meridian Array"
+      synonym_phrase: "the new radio telescope"
+      establishing_doc: "meridian-array-spec.md"
+      synonym_doc: "observatory-commissioning-narrative.md"
+
+  - id: syn-15
+    question: "Who holds final science sign-off for the observatory whose lead scientist approved the extended integration time during commissioning?"
+    content_type: narrative
+    relevant_source_ids: ["meridian-array-spec.md", "observatory-commissioning-narrative.md"]
+    expected_answer_points:
+      - "Dr. Helena Voss"
+      - "The 'lead scientist' at commissioning is Dr. Helena Voss, who holds final science sign-off."
+    multi_hop: true
+    graph_dependent: true
+    must_cite: true
+    gold_passages:
+      - source: "meridian-array-spec.md"
+        quote: "Dr. Helena Voss is the principal investigator and holds final science sign-off for the Meridian Array."
+      - source: "observatory-commissioning-narrative.md"
+        quote: "The project's lead scientist approved an extended integration time for the inaugural deep-field run"
+    bridge:
+      canonical_name: "Dr. Helena Voss"
+      synonym_phrase: "the project's lead scientist"
+      establishing_doc: "meridian-array-spec.md"
+      synonym_doc: "observatory-commissioning-narrative.md"
+
+  # =====================================================================================
+  # CLUSTER F — Vega Trial (clinical trial). Establishing = vega-trial-protocol-spec.md (canonical
+  # names); synonym = trial-steering-committee-email.md (paraphrases only, no canonical name).
+  # =====================================================================================
+
+  - id: syn-16
+    question: "The pivotal study that has randomized about eleven hundred participants so far — how many patients is it enrolling, and across how many sites, per the protocol?"
+    content_type: spec
+    relevant_source_ids: ["vega-trial-protocol-spec.md", "trial-steering-committee-email.md"]
+    expected_answer_points:
+      - "1,800 patients across 42 sites"
+      - "The 'pivotal study' is the Vega Trial; the protocol enrolls 1,800 patients across 42 sites."
+    multi_hop: true
+    graph_dependent: true
+    must_cite: true
+    gold_passages:
+      - source: "vega-trial-protocol-spec.md"
+        quote: "The Vega Trial is a Phase III randomized study enrolling 1,800 patients across 42 sites"
+      - source: "trial-steering-committee-email.md"
+        quote: "As of last week the pivotal study had randomized just over eleven hundred participants"
+    bridge:
+      canonical_name: "Vega Trial"
+      synonym_phrase: "the pivotal study"
+      establishing_doc: "vega-trial-protocol-spec.md"
+      synonym_doc: "trial-steering-committee-email.md"
+
+  - id: syn-17
+    question: "The investigational agent that showed a transient dizziness signal in the lead-in window — at what dose is it given, per the protocol?"
+    content_type: email
+    relevant_source_ids: ["vega-trial-protocol-spec.md", "trial-steering-committee-email.md"]
+    expected_answer_points:
+      - "50 milligrams once daily"
+      - "The 'investigational agent' is Compound VX-19, dosed at 50 mg once daily."
+    multi_hop: true
+    graph_dependent: true
+    must_cite: true
+    gold_passages:
+      - source: "vega-trial-protocol-spec.md"
+        quote: "The therapy under study is Compound VX-19, a selective aldosterone-pathway inhibitor dosed at 50 milligrams once daily."
+      - source: "trial-steering-committee-email.md"
+        quote: "the investigational agent triggered a mild, transient dizziness signal during the lead-in window at two sites"
+    bridge:
+      canonical_name: "Compound VX-19"
+      synonym_phrase: "the investigational agent"
+      establishing_doc: "vega-trial-protocol-spec.md"
+      synonym_doc: "trial-steering-committee-email.md"

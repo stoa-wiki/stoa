@@ -1,0 +1,139 @@
+{
+  "tools": [
+    {
+      "name": "stoa_ask",
+      "description": "Ask a question about your brain's knowledge. Returns a cited, synthesized answer, plus a `sources[]` block whose entries carry a resolvable `stoa_url` deep-link (render as a 'view in stoa' link) and an optional gap-note. Use this for almost any question.",
+      "read_only": true,
+      "params": {
+        "question": {
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        "brain": {
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        "detail": {
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        "include_trace": {
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        }
+      }
+    },
+    {
+      "name": "stoa_list_brains",
+      "description": "List the brains you can access (name + id).",
+      "read_only": true,
+      "params": {}
+    },
+    {
+      "name": "stoa_lookup_entity",
+      "description": "Look up one entity in a brain: its claims and relationships as structured facts. Use detail='full' for superseded history + more links.",
+      "read_only": true,
+      "params": {
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        "brain": {
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        "detail": {
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      }
+    },
+    {
+      "name": "stoa_ingest_document",
+      "description": "Add a document to a brain. Staged for your review unless the brain opts into auto-write. Returns a job id to poll with stoa_ingest_status.\n\nBEST WAY \u2014 point at a file: pass `path` = the file's path on THIS machine (PDF, Word, markdown, text\u2026). When stoa runs locally (stdio) it reads the file directly \u2014 any size, nothing pasted. When stoa is remote, it returns a one-click upload link (the user finishes in their browser) \u2014 do NOT read or convert the file yourself; just relay the returned message so stoa processes the original with full fidelity.\nOR pass `content` = document TEXT you already have (any client, local or remote).\n`file_uri` is an advanced internal storage key, NOT a filesystem path \u2014 leave it unset.",
+      "read_only": false,
+      "params": {
+        "path": {
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        "content": {
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        "file_uri": {
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        "title": {
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        "brain": {
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        "source_note": {
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      }
+    },
+    {
+      "name": "stoa_ingest_status",
+      "description": "Check an ingest job: status, stage, whether it awaits your review, errors.",
+      "read_only": true,
+      "params": {
+        "job_id": {
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        "brain": {
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      }
+    }
+  ],
+  "errors": [
+    {
+      "error": "This token is read-only.",
+      "next_step": "If the user connected with a token (PAT): mint a write-scoped token in stoa Settings \u2192 Access tokens, replace it in the client's MCP config, then retry. If they connected via OAuth (ChatGPT / Claude.ai): reconnect the connector and grant WRITE access at the consent screen."
+    },
+    {
+      "error": "You have read-only access to this brain.",
+      "next_step": "The user's identity lacks write on this brain \u2014 they must grant write access to themselves/the token owner, or pick a brain they own."
+    },
+    {
+      "error": "Multiple brains available (\u2026). Pass `brain` (a name or id).",
+      "next_step": "Call stoa_list_brains, show the user the choices, then pass the chosen name/id."
+    },
+    {
+      "error": "Brain '\u2026' not found. Call stoa_list_brains to see yours.",
+      "next_step": "Call stoa_list_brains and use an exact name or id from the result."
+    },
+    {
+      "error": "No entity named '\u2026' in this brain. Try stoa_ask, or check the exact name.",
+      "next_step": "Fall back to stoa_ask for the same question, or confirm the entity's exact name."
+    },
+    {
+      "error": "upload_required (a one-click link is returned instead of a job id)",
+      "next_step": "Relay the returned message + link VERBATIM. Do NOT read/convert the file yourself. This is success-in-progress, not a failure."
+    }
+  ]
+}

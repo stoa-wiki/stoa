@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" class="dark" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>stoa</title>
+    <!--
+      No-FOUC theme boot: set the .dark class + data-theme BEFORE first paint, from the
+      user's stored choice (or the OS preference), so the app never flashes the wrong
+      theme on load. Kept in sync with src/theme/useTheme.tsx (STORAGE_KEY "stoa-theme").
+      Wrapped in try/catch so a blocked localStorage never blocks rendering.
+    -->
+    <script>
+      (function () {
+        try {
+          var stored = null;
+          try {
+            stored = localStorage.getItem("stoa-theme");
+          } catch (e) {}
+          var resolved =
+            stored === "light" || stored === "dark"
+              ? stored
+              : window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
+          var root = document.documentElement;
+          root.classList.toggle("dark", resolved === "dark");
+          root.setAttribute("data-theme", resolved);
+        } catch (e) {
+          /* fall back to the static class="dark" already on <html> */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

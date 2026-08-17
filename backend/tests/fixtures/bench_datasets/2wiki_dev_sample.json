@@ -1,0 +1,41 @@
+[
+  {
+    "_id": "2w_1",
+    "question": "In which country is the city where Alice was born located?",
+    "answer": "France",
+    "type": "compositional",
+    "context": [
+      ["Alice", ["Alice was born in Paris.", "She is a scientist."]],
+      ["Paris", ["Paris is the capital of France.", "It has a large population."]],
+      ["Distractor A", ["This is unrelated background.", "More filler text."]]
+    ],
+    "supporting_facts": [["Alice", 0], ["Paris", 0]],
+    "evidences": [["Alice", "born in", "Paris"], ["Paris", "capital of", "France"]]
+  },
+  {
+    "_id": "2w_2",
+    "question": "In which city was the founder of Vega Corp based?",
+    "answer": "Berlin",
+    "type": "comparison",
+    "context": [
+      ["Carol", ["Carol founded Vega Corp.", "She lives in Berlin."]],
+      ["Vega Corp", ["Vega Corp was founded in 1990.", "It is based in Berlin."]],
+      ["Paris", ["Paris is the capital of France.", "It has a large population."]]
+    ],
+    "supporting_facts": [["Carol", 0], ["Vega Corp", 0]],
+    "evidences": [["Carol", "founded", "Vega Corp"]]
+  },
+  {
+    "_id": "2w_3",
+    "question": "Was Dan born before Eve?",
+    "answer": "yes",
+    "type": "comparison",
+    "context": [
+      ["Dan", ["Dan was born in 1975."]],
+      ["Eve", ["Eve was born in 1980."]],
+      ["Distractor B", ["Random unrelated text here."]]
+    ],
+    "supporting_facts": [["Dan", 0], ["Eve", 0]],
+    "evidences": [["Dan", "born", "1975"], ["Eve", "born", "1980"]]
+  }
+]

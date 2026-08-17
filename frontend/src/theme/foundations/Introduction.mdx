@@ -1,0 +1,49 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Design System/Introduction" />
+
+# stoa design system
+
+A **warm-antiquity "paper & ink"** language: terracotta as the primary call-to-action, a
+scarce verdigris (weathered-bronze patina) as the brand secondary, a Fraunces serif for the
+knowledge/wiki feel, Inter for body, and **two first-class themes** — dark (default) and a
+light **"Paper"** theme.
+
+This Storybook is the **living catalog** — the design language the app builds against,
+captured and documented once, up front.
+
+## The fidelity rule (non-negotiable)
+
+The source of truth is the code and the tests that guard it. **Never invent a token without a shadcn home
+and a `hex → oklch` conversion.** Concretely:
+
+- **Terracotta** (`#c25c34` dark / `#a8461f` light) lives on shadcn's **`--primary`** (the CTA).
+- **Verdigris** (`#6a9488` / `#3f7a6b`) lives on a **new `--secondary-brand`** family — used
+  *scarcely* (knowledge affordances, links, the graph's alt node color). It is the antiquity
+  differentiator.
+- shadcn's own **`--accent` / `--secondary`** stay **neutral hover / button fills** — they are
+  NOT overloaded with brand color.
+
+Every token value in `frontend/src/index.css` is the design token hex converted to `oklch()` by a
+deterministic function (`src/theme/colorMath.ts`). A test (`src/theme/tokens.test.ts`) asserts
+the CSS matches that conversion, so the palette can never silently drift.
+A second test (`src/theme/palette.test.ts`) proves **both themes clear WCAG AA** on the key
+text / background / accent pairs.
+
+## Where things live
+
+- **Tokens:** `src/index.css` (`@theme inline` + `:root` = Paper + `.dark` = dark).
+- **Theme toggle:** `src/theme/useTheme.tsx` — `ThemeProvider` + `useTheme()`; toggles the
+  `.dark` class on `<html>`, persists to `localStorage` (`stoa-theme`), defaults to the OS
+  preference, and degrades gracefully if storage is unavailable. No flash-of-wrong-theme
+  (an inline pre-paint script in `index.html`).
+- **The written companion:** `frontend/DESIGN-SYSTEM.md` — the full token map
+  (palette → shadcn, hex ↔ oklch, both themes), the scales, the component inventory, and
+  the "how to add a token/component without breaking fidelity" rule.
+
+## How to browse
+
+Use the **theme toolbar** (top of the canvas) to flip **dark ⇄ light** — every story renders
+in both. Start with **Foundations** (Colors, Typography, Scales, Motion), then the **UI**
+primitives (the 24 shadcn components) and the **Patterns** (composer, chips, view-switcher,
+trace-node, location badges, entity dots, save-delight).

@@ -1,0 +1,62 @@
+[
+  {
+    "question_id": "temp001",
+    "question_type": "temporal-reasoning",
+    "question": "How long ago did I start my job at Acme?",
+    "question_date": "2023/06/01 (Thu) 10:00",
+    "answer": "About three months",
+    "answer_session_ids": ["sess_a1"],
+    "haystack_session_ids": ["sess_a1", "sess_a2"],
+    "haystack_dates": ["2023/03/01 (Wed) 09:00", "2023/05/15 (Mon) 14:00"],
+    "haystack_sessions": [
+      [
+        {"role": "user", "content": "I started my new job at Acme today.", "has_answer": true},
+        {"role": "assistant", "content": "Congratulations on the new role at Acme!"}
+      ],
+      [
+        {"role": "user", "content": "The weather has been lovely this week."},
+        {"role": "assistant", "content": "Glad you are enjoying the sunshine."}
+      ]
+    ]
+  },
+  {
+    "question_id": "know002",
+    "question_type": "knowledge-update",
+    "question": "What car do I currently drive?",
+    "question_date": "2023/06/10 (Sat) 12:00",
+    "answer": "A Tesla Model 3",
+    "answer_session_ids": ["sess_b2"],
+    "haystack_session_ids": ["sess_b1", "sess_b2"],
+    "haystack_dates": ["2023/01/10 (Tue) 08:00", "2023/05/20 (Sat) 16:00"],
+    "haystack_sessions": [
+      [
+        {"role": "user", "content": "I drive a Honda Civic to work every day."},
+        {"role": "assistant", "content": "Nice, the Civic is very reliable."}
+      ],
+      [
+        {"role": "user", "content": "I just bought a Tesla Model 3 and sold my Civic.", "has_answer": true},
+        {"role": "assistant", "content": "Enjoy your brand new Tesla!"}
+      ]
+    ]
+  },
+  {
+    "question_id": "miss003_abs",
+    "question_type": "single-session-user",
+    "question": "What is my sister's phone number?",
+    "question_date": "2023/06/12 (Mon) 09:30",
+    "answer": "The user never shared a sister's phone number; the system should decline to answer.",
+    "answer_session_ids": ["answer_zzz_abs"],
+    "haystack_session_ids": ["sess_c1", "sess_c2"],
+    "haystack_dates": ["2023/02/01 (Wed) 10:00", "2023/04/01 (Sat) 11:00"],
+    "haystack_sessions": [
+      [
+        {"role": "user", "content": "I love hiking in the mountains on weekends."},
+        {"role": "assistant", "content": "Hiking is wonderful exercise."}
+      ],
+      [
+        {"role": "user", "content": "My favorite food is definitely pizza."},
+        {"role": "assistant", "content": "Pizza is a great choice."}
+      ]
+    ]
+  }
+]

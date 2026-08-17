@@ -1,0 +1,279 @@
+# stoa retrieval/answer-quality eval set — the labeled query spine.
+#
+# DATA, not code: each query names the SOURCE documents that should be retrieved (by Source.title
+# == filename, stable across re-chunking), the key facts the answer should contain, and optional
+# axes (named_thing / graph_dependent / no_answer_expected). The default corpus (eval/corpus/) is
+# synthetic + regeneratable — no real data — so it is safe to commit. Point the harness at your own
+# corpus + queries with `stoa eval run --corpus DIR --queries FILE`.
+#
+# Per-content-type slices are derived from `content_type`; they are reported (error-analysis
+# signal), not gated, at this scale (~few queries/type).
+
+corpus_snapshot: "2026-06-27b"
+seed_k: 8
+
+queries:
+  # --- straightforward single-source recall ---
+  - id: orion-owner
+    question: "Who owns the Orion project?"
+    content_type: summary
+    relevant_source_ids: ["orion-launch-summary.md"]
+    expected_answer_points: ["Dana Okafor owns / leads Orion"]
+    must_cite: true
+
+  - id: orion-datastore
+    question: "What datastore does Orion use as its system of record?"
+    content_type: spec
+    relevant_source_ids: ["platform-spec.md"]
+    expected_answer_points: ["Aurora"]
+    must_cite: true
+
+  - id: marcus-pipeline
+    question: "Who owns the Orion deployment pipeline?"
+    content_type: transcript
+    relevant_source_ids: ["acme-standup-transcript.md"]
+    expected_answer_points: ["Marcus Bell"]
+    must_cite: true
+
+  - id: northwind-role
+    question: "What does Northwind Analytics provide to Orion?"
+    content_type: email
+    relevant_source_ids: ["vendor-intro-email.md"]
+    expected_answer_points: ["the analytics event stream", "for the Orion dashboards / reporting"]
+    must_cite: true
+
+  # --- named-thing: exact identifier (the lexical-arm target) ---
+  - id: orion-error-code
+    question: "What error code prefix does Orion use?"
+    content_type: spec
+    relevant_source_ids: ["platform-spec.md"]
+    expected_answer_points: ["ORI-4xx"]
+    named_thing: title-substring
+    must_cite: true
+
+  # --- named-thing: alias resolution ---
+  - id: priya-alias
+    question: "Who is Priya N.?"
+    content_type: email
+    relevant_source_ids: ["vendor-intro-email.md"]
+    expected_answer_points: ["Priya Nair", "from Northwind Analytics"]
+    named_thing: alias
+    must_cite: true
+
+  # --- supersession: the current answer is Helsinki, NOT the earlier Dublin ---
+  - id: orion-region-current
+    question: "Which region is Orion hosted in now?"
+    content_type: narrative
+    relevant_source_ids: ["quarterly-narrative.md", "platform-spec.md"]
+    expected_answer_points: ["Helsinki", "not Dublin (Dublin was the superseded earlier plan)"]
+    must_cite: true
+
+  # --- graph-dependent: needs Dana -> Orion -> Aurora across documents (the graph walk) ---
+  - id: orion-datastore-crossdoc
+    question: "What datastore does the project Dana Okafor owns depend on?"
+    content_type: summary
+    relevant_source_ids: ["orion-launch-summary.md", "acme-standup-transcript.md"]
+    expected_answer_points: ["Aurora"]
+    graph_dependent: true
+    must_cite: true
+
+  # --- graph-dependent: cross-doc, who supplies data to the project Dana owns ---
+  - id: orion-data-partner-crossdoc
+    question: "Which external partner supplies analytics data to the project Dana Okafor leads?"
+    content_type: summary
+    relevant_source_ids: ["orion-launch-summary.md", "vendor-intro-email.md"]
+    expected_answer_points: ["Northwind Analytics"]
+    graph_dependent: true
+    must_cite: true
+
+  # --- negative: the brain must DECLINE, not confabulate ---
+  - id: nimbus-budget-unknown
+    question: "What is the budget of the Nimbus project?"
+    content_type: spec
+    relevant_source_ids: []
+    no_answer_expected: true
+    must_cite: false
+
+  - id: orion-ceo-unknown
+    question: "Who is the CEO mentioned in the Orion documents?"
+    content_type: summary
+    relevant_source_ids: []
+    no_answer_expected: true
+    must_cite: false
+
+  # --- adversarial exact-term / identifier queries (hybrid-arm targets) ---
+  # These hinge on a precise token (an error code, a rare proper name, a verbatim phrase) that
+  # pure-vector embeddings blur but keyword/lexical search nails. The corpus now holds four
+  # thematically-similar sibling clusters (Helios / Vega / Atlas / Sirius) that mirror Orion's shape
+  # (owner, datastore, region, vendor, error-code family) — so semantically-close distractor docs
+  # bury the one chunk holding the exact term below seed_k for a vector-only seed. Each gold token
+  # below appears in EXACTLY ONE corpus file (verified), so the label is unambiguous.
+
+  # exact-code: HEL-503 is defined only in the Helios spec (upstream timeout).
+  - id: helios-error-hel503
+    question: "What does error code HEL-503 mean in Helios?"
+    content_type: spec
+    relevant_source_ids: ["helios-platform-spec.md"]
+    expected_answer_points: ["upstream timeout", "a downstream dependency failed to respond in time / the run is parked for retry"]
+    named_thing: title-substring
+    must_cite: true
+
+  # exact-code: HEL-507 is defined only in the Helios spec (ledger-capacity exceeded).
+  - id: helios-error-hel507
+    question: "What is the HEL-507 error code?"
+    content_type: spec
+    relevant_source_ids: ["helios-platform-spec.md"]
+    expected_answer_points: ["ledger-capacity exceeded", "a reconciliation batch exceeded the per-run row cap"]
+    named_thing: title-substring
+    must_cite: true
+
+  # exact-code: VEG-204 lives only in the Vega spec; "VEG" must not blur into Vega's siblings.
+  - id: vega-code-veg204
+    question: "Which project uses the VEG-204 status code, and what does it indicate?"
+    content_type: spec
+    relevant_source_ids: ["vega-platform-spec.md"]
+    expected_answer_points: ["Vega", "delivered, no receipt (accepted by the channel but no read receipt in the window)"]
+    named_thing: title-substring
+    must_cite: true
+
+  # exact-code: VEG-201 (queued for retry) is defined only in the Vega spec.
+  - id: vega-code-veg201
+    question: "What does the VEG-201 status code mean?"
+    content_type: spec
+    relevant_source_ids: ["vega-platform-spec.md"]
+    expected_answer_points: ["queued for retry", "the channel was momentarily unavailable"]
+    named_thing: title-substring
+    must_cite: true
+
+  # exact-code: ATL-900 (sensor desync) is defined only in the Atlas spec.
+  - id: atlas-code-atl900
+    question: "What does the ATL-900 error code indicate in Atlas?"
+    content_type: spec
+    relevant_source_ids: ["atlas-platform-spec.md"]
+    expected_answer_points: ["sensor desync", "two sensors reported conflicting locations / the custody record is frozen"]
+    named_thing: title-substring
+    must_cite: true
+
+  # exact-code: ATL-911 (custody handoff failed) is defined only in the Atlas spec.
+  - id: atlas-code-atl911
+    question: "What is the ATL-911 error code?"
+    content_type: spec
+    relevant_source_ids: ["atlas-platform-spec.md"]
+    expected_answer_points: ["custody handoff failed", "an asset transfer between custody zones could not be confirmed"]
+    named_thing: title-substring
+    must_cite: true
+
+  # rare proper-name: 'Priscilla Vanterpool' appears verbatim in exactly one doc (the Atlas spec).
+  - id: atlas-oncall-vanterpool
+    question: "Who is the escalation contact for unresolved ATL-911 custody-handoff failures?"
+    content_type: spec
+    relevant_source_ids: ["atlas-platform-spec.md"]
+    expected_answer_points: ["Priscilla Vanterpool", "named on-call / page-out escalation contact for the Atlas custody subsystem"]
+    named_thing: alias
+    must_cite: true
+
+  # verbatim distinctive phrase: 'the amber-tier rollback policy' lives in exactly one doc.
+  - id: helios-amber-tier-rollback
+    question: "What is the amber-tier rollback policy?"
+    content_type: narrative
+    relevant_source_ids: ["helios-quarterly-narrative.md"]
+    expected_answer_points: ["a deploy that pushes the HEL-5xx error rate past the amber threshold is auto-rolled back to the last known-good build", "sits between the green tier and the red tier", "unique to Helios's release pipeline"]
+    must_cite: true
+
+  # generic-to-named: 'QuillEngine' (a rare component name) appears verbatim in exactly one doc.
+  - id: helios-quillengine
+    question: "What is QuillEngine and which project is rolling it out?"
+    content_type: narrative
+    relevant_source_ids: ["helios-quarterly-narrative.md"]
+    expected_answer_points: ["a ledger-balancing module", "being rolled into Helios's reconciliation path next quarter"]
+    named_thing: generic-to-named
+    must_cite: true
+
+  # exact-code: SIR-601 (signal feed stale) is defined only in the Sirius spec.
+  - id: sirius-code-sir601
+    question: "What does error SIR-601 indicate?"
+    content_type: spec
+    relevant_source_ids: ["sirius-platform-spec.md"]
+    expected_answer_points: ["SIR-601", "signal feed stale", "the Ironvale risk-signal feed did not refresh in the scoring window / the verdict is flagged low-confidence"]
+    named_thing: title-substring
+    must_cite: true
+
+  # --- genre-sensitive extraction quality (seed of the per-content-type benchmark) ---
+  # These hinge on facts whose CORRECT extraction depends on the extractor understanding the
+  # document's GENRE — a recorded decision / action-item in a transcript, the explicit ask /
+  # commercial term + sender-as-contact in an email, an operational constraint in a spec. A
+  # generic extractor tends to flatten these into prose and lose them; a genre-aware extractor
+  # should capture them as claims/entities. Each gold fact below was verified against the
+  # cited source file. The per-content-type slice needs ≥2 each for transcript/email/spec.
+
+  # transcript — a DECISION recorded mid-conversation, with the superseded earlier plan.
+  - id: sirius-region-decision
+    question: "What region did the Sirius team decide to move primary hosting to, and what was the earlier plan?"
+    content_type: transcript
+    relevant_source_ids: ["sirius-standup-transcript.md"]
+    expected_answer_points: ["Toronto", "the earlier plan was São Paulo (superseded by a data-residency review for North American card traffic)"]
+    must_cite: true
+
+  # transcript — an ACTION ITEM surfaced from dialogue ("note it for the reliability backlog").
+  - id: sirius-cache-window-action
+    question: "What was noted for the Sirius reliability backlog during the standup?"
+    content_type: transcript
+    relevant_source_ids: ["sirius-standup-transcript.md"]
+    expected_answer_points: ["a longer cache window", "to reduce the SIR-6xx signal-feed-stale errors that inflate the low-confidence verdict count"]
+    must_cite: true
+
+  # transcript — an OWNERSHIP assignment stated in passing ("I own the Sirius deployment pipeline now").
+  - id: sirius-pipeline-owner
+    question: "Who owns the Sirius deployment pipeline?"
+    content_type: transcript
+    relevant_source_ids: ["sirius-standup-transcript.md"]
+    expected_answer_points: ["Marcus Bell"]
+    must_cite: true
+
+  # transcript (variety) — a DECISION + the superseded shortlist in the Helios standup.
+  - id: helios-region-decision
+    question: "Which region did Helios decide to move primary hosting to, and what other region was on the shortlist?"
+    content_type: transcript
+    relevant_source_ids: ["helios-standup-transcript.md"]
+    expected_answer_points: ["Frankfurt", "Milan was also on the shortlist (the data-residency review tipped it to Frankfurt)"]
+    must_cite: true
+
+  # email — an explicit COMMERCIAL TERM stated in prose (genre-aware → captured, not lost).
+  - id: driftwood-pricing-terms
+    question: "What pricing model did Driftwood Signals propose for the Atlas sensor event stream?"
+    content_type: email
+    relevant_source_ids: ["atlas-vendor-email.md"]
+    expected_answer_points: ["an annual contract", "a per-sensor pricing tier"]
+    must_cite: true
+
+  # email — the SENDER as the contact / vendor relationship.
+  - id: driftwood-contact
+    question: "Who is the Driftwood Signals contact for the Atlas integration?"
+    content_type: email
+    relevant_source_ids: ["atlas-vendor-email.md"]
+    expected_answer_points: ["Imani Cole", "from Driftwood Signals"]
+    must_cite: true
+
+  # email (variety) — the explicit ASK / what the vendor will supply, sender-as-contact for Vega.
+  - id: stonebridge-vega-offer
+    question: "Who from Stonebridge Telemetry reached out about Vega, and what data stream did they offer to supply?"
+    content_type: email
+    relevant_source_ids: ["vega-vendor-email.md"]
+    expected_answer_points: ["Otto Brandt", "a delivery-health metrics stream for the Vega notifications/reporting layer"]
+    must_cite: true
+
+  # spec — an operational CONSTRAINT (the rate-limit drop behavior).
+  - id: atlas-rate-limit-constraint
+    question: "What happens when Atlas tracking requests exceed the per-sensor-network rate cap?"
+    content_type: spec
+    relevant_source_ids: ["atlas-platform-spec.md"]
+    expected_answer_points: ["the lowest-priority events are dropped", "an ATL-900 (sensor desync) is surfaced if the drop creates a desync"]
+    must_cite: true
+
+  # spec (variety) — a system-of-record CONSTRAINT (single-writer ownership of the datastore).
+  - id: atlas-datastore-writer-constraint
+    question: "Which datastore is Atlas's system of record, and which services may write to it?"
+    content_type: spec
+    relevant_source_ids: ["atlas-platform-spec.md"]
+    expected_answer_points: ["Cassandra", "only the Atlas team owns the tracking tables — no other service writes directly to the Atlas Cassandra ring"]
+    must_cite: true

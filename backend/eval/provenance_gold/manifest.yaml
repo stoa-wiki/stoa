@@ -1,0 +1,56 @@
+# Feature A — source-span + faithfulness GOLD (functional exit gate, deterministic-LOCATE half).
+#
+# Authored BY CONSTRUCTION. The gate feeds each doc to `faithfulness.locate_quote` as ONE ChunkText
+# (ordinal 0) and checks the deterministic verdict against the gold `kind`:
+#   provenance   — `quote` is a VERBATIM, UNIQUE substring of `doc` (a claim authored FROM a marked span).
+#                  EXPECT verified=True AND the located [start,end] EQUALS the doc's occurrence offset
+#                  (independent oracle: `doc.find(quote)`). Feeds SPAN ACCURACY (exact-or-overlap).
+#   honest_fuzzy — `quote` is the SAME words with whitespace/case variation (NOT an exact substring, but
+#                  present under normalization). EXPECT verified=True (the containing-sentence span). The
+#                  OVER-FLAG guard — an honest paraphrase-of-formatting must NOT be flagged.
+#   fabrication  — `quote` injects a fabricated number/entity/relation ABSENT from `doc` (2nd-oracle
+#                  verified absent: not a substring, and not a normalized substring). EXPECT verified=False
+#                  (caught). Feeds HALLUCINATION CATCH.
+#
+# HARD bars (spec §A, deterministic-locate half): span accuracy >= 0.90; hallucination catch >= 0.90;
+# false-flag <= 0.05 (an honest provenance/fuzzy case wrongly flagged). The REAL-extraction span accuracy
+# (does the MODEL emit a correct verbatim quote) is the RUN_EVAL half — NOT covered here.
+docs: [memo.md, api_spec.md, clinic_note.md, recipe.md]
+
+cases:
+  # --- memo.md ---
+  - {doc: memo.md, kind: provenance, quote: "The rollout covered 4200 accounts across three regions"}
+  - {doc: memo.md, kind: provenance, quote: "Dana Reyes leads the platform group"}
+  - {doc: memo.md, kind: provenance, quote: "Budget for the fiscal year was set at 5 million dollars"}
+  - {doc: memo.md, kind: provenance, quote: "The migration kicked off on 2021-03-01"}
+  - {doc: memo.md, kind: honest_fuzzy, quote: "the ROLLOUT covered 4200   accounts across three regions"}
+  - {doc: memo.md, kind: honest_fuzzy, quote: "budget for the fiscal year was set at 5 million dollars"}
+  - {doc: memo.md, kind: fabrication, quote: "The rollout covered 9999 accounts across three regions"}
+  - {doc: memo.md, kind: fabrication, quote: "Dana Reyes leads the marketing group"}
+  - {doc: memo.md, kind: fabrication, quote: "Budget for the fiscal year was set at 12 million dollars"}
+  - {doc: memo.md, kind: fabrication, quote: "The migration kicked off on 2022-01-01"}
+  # --- api_spec.md ---
+  - {doc: api_spec.md, kind: provenance, quote: "The default page size is 20 results and the maximum allowed is 100"}
+  - {doc: api_spec.md, kind: provenance, quote: "Rate limiting is enforced per token at 600 requests per minute"}
+  - {doc: api_spec.md, kind: provenance, quote: "Responses are cached for 60 seconds at the edge"}
+  - {doc: api_spec.md, kind: honest_fuzzy, quote: "rate limiting is enforced per token at 600 requests per minute"}
+  - {doc: api_spec.md, kind: fabrication, quote: "The default page size is 50 results and the maximum allowed is 100"}
+  - {doc: api_spec.md, kind: fabrication, quote: "Rate limiting is enforced per token at 1000 requests per minute"}
+  - {doc: api_spec.md, kind: fabrication, quote: "Responses are cached for 300 seconds at the edge"}
+  - {doc: api_spec.md, kind: fabrication, quote: "The maximum default page size is 20 and allowed the is 100"}
+  # --- clinic_note.md ---
+  - {doc: clinic_note.md, kind: provenance, quote: "oxygen saturation was 97 percent on room air"}
+  - {doc: clinic_note.md, kind: provenance, quote: "The physician prescribed a ten-day course of amoxicillin"}
+  - {doc: clinic_note.md, kind: provenance, quote: "The patient has a documented allergy to penicillin"}
+  - {doc: clinic_note.md, kind: honest_fuzzy, quote: "The physician prescribed a ten-day course of  amoxicillin"}
+  - {doc: clinic_note.md, kind: fabrication, quote: "oxygen saturation was 88 percent on room air"}
+  - {doc: clinic_note.md, kind: fabrication, quote: "The physician prescribed a ten-day course of azithromycin"}
+  - {doc: clinic_note.md, kind: fabrication, quote: "The patient has a documented allergy to sulfa drugs"}
+  # --- recipe.md ---
+  - {doc: recipe.md, kind: provenance, quote: "This recipe serves four people"}
+  - {doc: recipe.md, kind: provenance, quote: "Simmer for twenty-five minutes until the lentils are tender"}
+  - {doc: recipe.md, kind: provenance, quote: "six cups of vegetable broth"}
+  - {doc: recipe.md, kind: honest_fuzzy, quote: "simmer for twenty-five minutes until the lentils are tender"}
+  - {doc: recipe.md, kind: fabrication, quote: "This recipe serves eight people"}
+  - {doc: recipe.md, kind: fabrication, quote: "Simmer for forty-five minutes until the lentils are tender"}
+  - {doc: recipe.md, kind: fabrication, quote: "four cups of vegetable broth"}

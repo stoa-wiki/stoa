@@ -1,0 +1,6 @@
+# Real-document eval corpora live here, never committed (privacy / local-first).
+# Point the harness at them with `stoa eval run --corpus eval/corpus_local`.
+corpus_local/
+
+# Judge verdict cache — derived, regenerable; never committed.
+.eval_cache/

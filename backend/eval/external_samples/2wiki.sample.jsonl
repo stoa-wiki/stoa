@@ -1,0 +1,2 @@
+{"_id": "2w-1", "question": "Which region hosts the project Dana leads?", "answer": "Helsinki", "context": [["orion-standup.md", ["Dana owns Orion.", "Orion moves to Helsinki."]], ["orion-spec.md", ["Aurora is the store."]]], "supporting_facts": [["orion-standup.md", 0], ["orion-standup.md", 1]]}
+{"_id": "2w-2", "question": "Who owns Orion?", "answer": "Dana", "context": [["orion-standup.md", ["Dana owns Orion."]]], "supporting_facts": [["orion-standup.md", 0]]}

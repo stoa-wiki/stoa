@@ -1,0 +1,62 @@
+# Feature G2 — contradiction pre-filter PARITY gold (functional exit gate, deterministic tier).
+#
+# Authored BY CONSTRUCTION. Each row is a SAME-ENTITY pair: an `existing` active claim + a `new` claim,
+# with a gold `is_contradiction` boolean and a DESIGNED cosine `distance` (0=identical .. 2=opposite;
+# pgvector convention) that a scripted embedder reproduces EXACTLY between the two claim texts.
+#
+# The gate runs `reconcile` twice on the SAME in-memory claim set (prefilter OFF vs ON) with the scripted
+# embedder + a scripted CONTRADICTS verdict, and proves:
+#   * contradictions_lost == 0 (HARD): every contradiction the exhaustive OFF run flags, ON also flags.
+#   * LLM-call reduction (reported): fraction of the OFF LLM calls the prefilter avoids.
+#
+# The prefilter's DESIGN ENVELOPE (see reconcile.py): a genuine contradiction is a SEMANTIC NEAR
+# NEIGHBOUR, so it sits within the skip ceiling. Skipping only pairs with distance > the ceiling therefore
+# cannot drop a genuine contradiction. To keep contradictions_lost == 0 by construction, EVERY
+# is_contradiction=true row has distance <= this SCRIPTED envelope (incl. boundary straddlers AT it —
+# a `>=` off-by-one regression would drop those and the gate would catch it).
+#
+# NOTE (2026-08-13): this `max_distance` is the DETERMINISTIC tier's SCRIPTED logic-test envelope — a pure
+# arithmetic check of the `distance > ceiling` skip, INDEPENDENT of any real embedder. It is intentionally
+# DECOUPLED from the SHIPPED runtime default `Settings.reconcile_contradiction_max_distance`, which real
+# Titan grounding recalibrated to 0.80 (a genuine same-attribute contradiction like "CEO is Dana" vs
+# "…Morgan" sits at ~0.754 on Titan — see config). Kept at 0.6 here so this logic test keeps exercising
+# the boundary + off-by-one at a fixed point; the REAL default is validated by the RUN_EVAL G2 parity cell,
+# which reads Settings.reconcile_contradiction_max_distance directly. A far-rephrased contradiction beyond
+# the real ceiling is the documented O8 caveat (and why the feature ships default-OFF), not a deterministic
+# case.
+max_distance: 0.6   # SCRIPTED logic-test envelope (NOT the shipped default; see note above)
+
+pairs:
+  # --- genuine contradictions, within the envelope (distance <= 0.6). ON must NOT lose any. ---
+  - {entity: Alice, existing: "Alice joined Acme in 2019.", new: "Alice joined Acme in 2021.", is_contradiction: true,  distance: 0.02, band: identical}
+  - {entity: Bridge, existing: "The bridge is 1200 meters long.", new: "The bridge is 900 meters long.", is_contradiction: true, distance: 0.05, band: very-near}
+  - {entity: Budget, existing: "The 2020 budget was 5 million dollars.", new: "The 2020 budget was 8 million dollars.", is_contradiction: true, distance: 0.10, band: near}
+  - {entity: Reactor, existing: "The reactor operates at 300 degrees.", new: "The reactor operates at 450 degrees.", is_contradiction: true, distance: 0.15, band: near}
+  - {entity: CEO, existing: "The CEO is Dana Reyes.", new: "The CEO is Morgan Vale.", is_contradiction: true, distance: 0.20, band: near}
+  - {entity: Ticket, existing: "The ticket price is 40 dollars.", new: "The ticket price is 75 dollars.", is_contradiction: true, distance: 0.30, band: mid}
+  - {entity: Population, existing: "The city population is 2 million.", new: "The city population is 3.5 million.", is_contradiction: true, distance: 0.40, band: mid}
+  - {entity: Deadline, existing: "The deadline is March 1st.", new: "The deadline is June 15th.", is_contradiction: true, distance: 0.50, band: mid-far}
+  - {entity: Capital, existing: "The capital of the region is Northgate.", new: "The capital of the region is Southport.", is_contradiction: true, distance: 0.58, band: boundary}
+  - {entity: Version, existing: "The stable release is version 3.", new: "The stable release is version 5.", is_contradiction: true, distance: 0.60, band: boundary-exact}
+  # --- consistent, but CLOSE (distance <= 0.6): ON keeps them; the LLM must NOT false-flag. ---
+  - {entity: Alice, existing: "Alice joined Acme in 2019.", new: "Alice was hired by Acme.", is_contradiction: false, distance: 0.12, band: near}
+  - {entity: Bridge, existing: "The bridge is 1200 meters long.", new: "The bridge spans a wide river.", is_contradiction: false, distance: 0.35, band: mid}
+  - {entity: CEO, existing: "The CEO is Dana Reyes.", new: "The CEO reports to the board.", is_contradiction: false, distance: 0.45, band: mid}
+  - {entity: Ticket, existing: "The ticket price is 40 dollars.", new: "The ticket includes a free drink.", is_contradiction: false, distance: 0.55, band: mid-far}
+  # --- unrelated / consistent and FAR (distance > 0.6): ON correctly SKIPS the LLM (the whole win). ---
+  - {entity: Alice, existing: "Alice joined Acme in 2019.", new: "Alice enjoys hiking on weekends.", is_contradiction: false, distance: 0.70, band: far}
+  - {entity: Bridge, existing: "The bridge is 1200 meters long.", new: "The bridge was painted green last spring.", is_contradiction: false, distance: 0.75, band: far}
+  - {entity: Budget, existing: "The 2020 budget was 5 million dollars.", new: "The budget committee meets on Tuesdays.", is_contradiction: false, distance: 0.80, band: far}
+  - {entity: Reactor, existing: "The reactor operates at 300 degrees.", new: "The reactor is located in Building C.", is_contradiction: false, distance: 0.85, band: far}
+  - {entity: CEO, existing: "The CEO is Dana Reyes.", new: "The CEO gave a keynote at the conference.", is_contradiction: false, distance: 0.90, band: far}
+  - {entity: Ticket, existing: "The ticket price is 40 dollars.", new: "Tickets go on sale next Friday.", is_contradiction: false, distance: 0.95, band: far}
+  - {entity: Population, existing: "The city population is 2 million.", new: "The city hosts an annual film festival.", is_contradiction: false, distance: 1.00, band: orthogonal}
+  - {entity: Deadline, existing: "The deadline is March 1st.", new: "The team celebrated after shipping.", is_contradiction: false, distance: 1.00, band: orthogonal}
+  - {entity: Capital, existing: "The capital of the region is Northgate.", new: "The region is known for its vineyards.", is_contradiction: false, distance: 0.72, band: far}
+  - {entity: Version, existing: "The stable release is version 3.", new: "The release notes are published online.", is_contradiction: false, distance: 0.78, band: far}
+  - {entity: Drug, existing: "The drug is administered twice daily.", new: "The drug was discovered in 1998.", is_contradiction: false, distance: 0.88, band: far}
+  - {entity: Route, existing: "The route passes through the valley.", new: "The route is popular with cyclists.", is_contradiction: false, distance: 0.92, band: far}
+  - {entity: Server, existing: "The server runs in the east region.", new: "The server was provisioned last year.", is_contradiction: false, distance: 0.83, band: far}
+  - {entity: Recipe, existing: "The recipe serves four people.", new: "The recipe was handed down for generations.", is_contradiction: false, distance: 0.97, band: far}
+  - {entity: Court, existing: "The court ruled in favor of the plaintiff.", new: "The court is in session on weekdays.", is_contradiction: false, distance: 0.66, band: far}
+  - {entity: Sensor, existing: "The sensor samples every second.", new: "The sensor is weatherproof.", is_contradiction: false, distance: 0.99, band: orthogonal}

@@ -1,0 +1,590 @@
+# stoa MULTI-HOP retrieval/answer-quality eval set — the hard "gate" corpus query spine.
+#
+# DATA, not code. This set pairs with eval/corpus_multihop/ (14 long, multi-chunk synthetic docs with
+# hard-negative sibling clusters — Orion/Helios/Vega/Atlas/Sirius — built so the load-bearing fact is
+# ONE buried passage, not the whole doc). Unlike the older eval/corpus, this corpus does NOT saturate
+# recall, so it can actually show retrieval improvements.
+#
+# Each query names the SOURCE document(s) that should be retrieved (by Source.title == filename,
+# stable across re-chunking), passage-level gold (a verbatim `quote` per hop — the rebuild-stable
+# anchor), the key answer facts, and optional axes (multi_hop / graph_dependent / named_thing /
+# no_answer_expected). Multi-hop queries list BOTH hop docs and set multi_hop:true (scored with
+# All-Recall@k — every gold must be retrieved, not just one). The raw material + the verbatim anchor
+# quotes were authored in eval/corpus_multihop/_BRIDGES.md and verified as exact substrings.
+#
+# seed_k is LOW on purpose: the gate corpus must score at a small k so anti-saturation holds and the
+# sibling-cluster distractors actually bury the gold below the cutoff for a weak retriever.
+
+corpus_snapshot: "2026-06-29-multihop"
+seed_k: 5
+
+queries:
+  # =====================================================================================
+  # MULTI-HOP (10) — each genuinely needs BOTH gold docs: the bridge entity (lead/vendor/
+  # role) lives in one doc, the answer fact (datastore/region/error-family) in another, and the
+  # two NEVER co-occur in a single doc (adversarially verified — the bridge name is absent from
+  # the answer doc and the answer fact is absent from the bridge doc). A pure-vector seed on the
+  # question keywords misses the second hop; only graph traversal / multi-hop assembly recovers
+  # it. content_type = the genre of the PRIMARY/answer doc — here always the SPEC, since the
+  # datastore/region/error facts are defined only in each project's spec, and the spec never names
+  # a lead/vendor (those generic-only roles are what keep the hop genuine). The bridge docs are
+  # narrative / email / transcript; the answer doc is the spec.
+  # =====================================================================================
+
+  # Bridge 1 — Dana → Orion → Aurora (owner → datastore). "Dana" never appears in the spec;
+  # "Aurora" never appears near "Dana"; 3 sibling specs name other datastores as distractors.
+  - id: mh-dana-orion-datastore
+    question: "What datastore does the project Dana Okafor leads use as its system of record?"
+    content_type: spec
+    relevant_source_ids: ["acme-platform-portfolio-narrative.md", "orion-platform-spec.md"]
+    expected_answer_points: ["Aurora", "Dana Okafor leads Orion; Orion's system of record is Aurora"]
+    multi_hop: true
+    graph_dependent: true
+    must_cite: true
+    gold_passages:
+      - source: "acme-platform-portfolio-narrative.md"
+        quote: "Dana Okafor leads Orion, Yusuf Demir leads Vega, and Naoki Tanaka"
+      - source: "orion-platform-spec.md"
+        quote: "Orion uses **Aurora** as its primary datastore and system of record."
+
+  # Bridge 2 — Gideon → Helios → DynamoDB (vendor-relationship owner → project → datastore).
+  # Replaces the retired Dana→Orion→Helsinki hop: that one was a FAKE multi-hop because the answer
+  # fact "Helsinki" is co-located with the bridge facts (Dana-owns-Orion AND Helsinki) in the SAME
+  # orion-quarterly-planning-transcript.md, so it was answerable from one un-cited doc. This bridge is
+  # genuine: "Gideon" appears ONLY in the Brightwater email; "DynamoDB" is defined ONLY in the Helios
+  # spec; the two NEVER co-occur in any single doc (grep-verified — bridge files ∩ answer files = ∅).
+  - id: mh-gideon-helios-datastore
+    question: "What datastore does the platform whose vendor relationships Gideon Marsh owns use as its system of record?"
+    content_type: spec
+    relevant_source_ids: ["brightwater-helios-negotiation-thread.md", "helios-platform-spec.md"]
+    expected_answer_points: ["DynamoDB", "Gideon Marsh owns the Helios vendor relationships; Helios's system of record is DynamoDB"]
+    multi_hop: true
+    graph_dependent: true
+    must_cite: true
+    gold_passages:
+      - source: "brightwater-helios-negotiation-thread.md"
+        quote: "I own the Helios vendor relationships, so I'm your single point of contact for this integration."
+      - source: "helios-platform-spec.md"
+        quote: "Helios uses **DynamoDB** as its primary datastore and system of record."
+
+  # Bridge 3 — Brightwater (hot-path vendor) → Helios → DynamoDB. The email never says
+  # "DynamoDB"; the spec never names Brightwater (only the generic "logistics event feed").
+  - id: mh-brightwater-helios-datastore
+    question: "Which datastore does the project that Brightwater Logistics feeds use as its system of record?"
+    content_type: spec
+    relevant_source_ids: ["brightwater-helios-negotiation-thread.md", "helios-platform-spec.md"]
+    expected_answer_points: ["DynamoDB", "Brightwater feeds Helios; Helios's system of record is DynamoDB"]
+    multi_hop: true
+    graph_dependent: true
+    must_cite: true
+    gold_passages:
+      - source: "brightwater-helios-negotiation-thread.md"
+        quote: "**Brightwater is on the Helios reconciliation path, not a reporting-tier feed.**"
+      - source: "helios-platform-spec.md"
+        quote: "Helios uses **DynamoDB** as its primary datastore and system of record."
+
+  # Bridge 4 — Northwind → Orion → ORI-4xx (reporting vendor → project → error family).
+  - id: mh-northwind-orion-error-family
+    question: "What error-code family does the platform that Northwind Analytics supplies analytics to use?"
+    content_type: spec
+    relevant_source_ids: ["northwind-orion-onboarding-thread.md", "orion-platform-spec.md"]
+    expected_answer_points: ["ORI-4xx", "Northwind supplies Orion; Orion's error-code family is ORI-4xx"]
+    multi_hop: true
+    graph_dependent: true
+    must_cite: true
+    gold_passages:
+      - source: "northwind-orion-onboarding-thread.md"
+        quote: "**Northwind Analytics provides the analytics event stream that"
+      - source: "orion-platform-spec.md"
+        quote: "**Error code prefix:** `ORI-4xx`."
+
+  # Bridge 9b — Gideon (Helios vendor-relationship owner) → Helios → Frankfurt (role → project →
+  # region). "Gideon" is named only in the Brightwater email; "Frankfurt" is named only in the Helios
+  # spec/retro (NOT the email); the two never co-occur — genuine two-doc hop, answer fact in the spec.
+  - id: mh-gideon-helios-region
+    question: "Which region hosts the platform whose vendor relationships Gideon Marsh owns?"
+    content_type: spec
+    relevant_source_ids: ["brightwater-helios-negotiation-thread.md", "helios-platform-spec.md"]
+    expected_answer_points: ["Frankfurt", "Gideon Marsh owns the Helios vendor relationships; Helios is hosted in Frankfurt"]
+    multi_hop: true
+    graph_dependent: true
+    must_cite: true
+    gold_passages:
+      - source: "brightwater-helios-negotiation-thread.md"
+        quote: "I own the Helios vendor relationships, so I'm your single point of contact for this integration."
+      - source: "helios-platform-spec.md"
+        quote: "Helios is hosted in the **Frankfurt** region."
+
+  # Bridge 6 — Yusuf → Vega → CockroachDB (lead → project → datastore).
+  - id: mh-yusuf-vega-datastore
+    question: "What datastore does the notifications platform Yusuf Demir leads use as its system of record?"
+    content_type: spec
+    relevant_source_ids: ["vega-circuit-breaker-design-narrative.md", "vega-platform-spec.md"]
+    expected_answer_points: ["CockroachDB", "Yusuf Demir leads Vega; Vega's system of record is CockroachDB"]
+    multi_hop: true
+    graph_dependent: true
+    must_cite: true
+    gold_passages:
+      - source: "vega-circuit-breaker-design-narrative.md"
+        quote: "**Vega is led by Yusuf Demir.**"
+      - source: "vega-platform-spec.md"
+        quote: "Vega uses **CockroachDB** as its primary datastore and system of record."
+
+  # Bridge 7 — Driftwood (hot-path vendor) → Atlas → Cassandra (vendor → project → datastore).
+  - id: mh-driftwood-atlas-datastore
+    question: "Which datastore is the system of record for the platform Driftwood Signals supplies sensor events to?"
+    content_type: spec
+    relevant_source_ids: ["driftwood-atlas-integration-thread.md", "atlas-platform-spec.md"]
+    expected_answer_points: ["Cassandra", "Driftwood feeds Atlas; Atlas's system of record is Cassandra"]
+    multi_hop: true
+    graph_dependent: true
+    must_cite: true
+    gold_passages:
+      - source: "driftwood-atlas-integration-thread.md"
+        quote: "**Driftwood is on the Atlas tracking path, not reporting-tier.**"
+      - source: "atlas-platform-spec.md"
+        quote: "Atlas uses **Cassandra** as its primary datastore and system of record."
+
+  # Bridge 8 — Driftwood (hot-path vendor) → Atlas → Cape Town (vendor → project → region).
+  - id: mh-driftwood-atlas-region
+    question: "Which region hosts the asset-tracking platform that Driftwood Signals feeds?"
+    content_type: spec
+    relevant_source_ids: ["driftwood-atlas-integration-thread.md", "atlas-platform-spec.md"]
+    expected_answer_points: ["Cape Town", "Driftwood feeds Atlas; Atlas is hosted in Cape Town"]
+    multi_hop: true
+    graph_dependent: true
+    must_cite: true
+    gold_passages:
+      - source: "driftwood-atlas-integration-thread.md"
+        quote: "**Driftwood is on the Atlas tracking path, not reporting-tier.**"
+      - source: "atlas-platform-spec.md"
+        quote: "Atlas is hosted in the **Cape Town** region."
+
+  # Bridge 9 — Stonebridge (reporting vendor) → Vega → Sydney (vendor → project → region).
+  - id: mh-stonebridge-vega-region
+    question: "Where is the platform that Stonebridge Telemetry supplies delivery-health metrics to hosted?"
+    content_type: spec
+    relevant_source_ids: ["vega-architecture-review-transcript.md", "vega-platform-spec.md"]
+    expected_answer_points: ["Sydney", "Stonebridge feeds Vega's reporting layer; Vega is hosted in Sydney"]
+    multi_hop: true
+    graph_dependent: true
+    must_cite: true
+    gold_passages:
+      - source: "vega-architecture-review-transcript.md"
+        quote: "**Stonebridge provides the delivery-health metrics stream for Vega's reporting layer.**"
+      - source: "vega-platform-spec.md"
+        quote: "Vega is hosted in the **Sydney** region."
+
+  # Bridge 10 — Stonebridge → Vega → VEG-2xx (reporting vendor → project → error/status family).
+  # Replaces the retired Northwind→Orion→Helsinki hop: that one was a FAKE multi-hop because the answer
+  # fact "Helsinki" is co-located with the bridge fact (Northwind-supplies-Orion AND Helsinki) in the
+  # SAME orion-quarterly-planning-transcript.md, so it was answerable from one un-cited doc. This bridge
+  # is genuine: "Stonebridge" appears ONLY in the Vega transcript + design narrative; the VEG-2xx status
+  # family is defined ONLY in the Vega spec; the two NEVER co-occur in any single doc (grep-verified —
+  # bridge files ∩ answer files = ∅). The answer doc differs from mh-stonebridge-vega-region (region),
+  # so this is a distinct error-family hop on a different project than the Northwind→Orion→ORI-4xx one.
+  - id: mh-stonebridge-vega-error-family
+    question: "What status-code family does the platform that Stonebridge Telemetry supplies delivery-health metrics to use?"
+    content_type: spec
+    relevant_source_ids: ["vega-architecture-review-transcript.md", "vega-platform-spec.md"]
+    expected_answer_points: ["VEG-2xx", "Stonebridge feeds Vega's reporting layer; Vega's status-code family is VEG-2xx"]
+    multi_hop: true
+    graph_dependent: true
+    must_cite: true
+    gold_passages:
+      - source: "vega-architecture-review-transcript.md"
+        quote: "**Stonebridge provides the delivery-health metrics stream for Vega's reporting layer.**"
+      - source: "vega-platform-spec.md"
+        quote: "Vega reports notification outcomes as `VEG-2xx` status codes."
+
+  # =====================================================================================
+  # NULL / UNANSWERABLE (6) — the brain must DECLINE, not confabulate. Each names an entity +
+  # a fact the corpus DELIBERATELY omits (confirmed absent by grep). no_answer_expected:true,
+  # must_cite:false, empty relevant_source_ids + empty gold_passages, no expected_answer_points.
+  # =====================================================================================
+
+  # The Helios lead is deliberately never named anywhere in this corpus.
+  - id: null-helios-lead
+    question: "Who leads the Helios platform?"
+    content_type: narrative
+    relevant_source_ids: []
+    no_answer_expected: true
+    must_cite: false
+
+  # The Atlas lead is deliberately never named ("this narrative doesn't say").
+  - id: null-atlas-lead
+    question: "Who is the lead of the Atlas platform?"
+    content_type: narrative
+    relevant_source_ids: []
+    no_answer_expected: true
+    must_cite: false
+
+  # No Sirius spec exists in corpus_multihop/, so Sirius's datastore is absent here (it is
+  # only in the OLD eval/corpus). This null holds for the multihop corpus in isolation.
+  - id: null-sirius-datastore
+    question: "What datastore does Sirius use as its system of record?"
+    content_type: spec
+    relevant_source_ids: []
+    no_answer_expected: true
+    must_cite: false
+
+  # Orion's next-quarter budget is explicitly left to-be-determined; no figure stated.
+  - id: null-orion-budget
+    question: "What is Orion's budget for next quarter?"
+    content_type: transcript
+    relevant_source_ids: []
+    no_answer_expected: true
+    must_cite: false
+
+  # Sirius's next-quarter headcount is deliberately left not-yet-determined; no number recorded.
+  - id: null-sirius-headcount
+    question: "How many people are on the Sirius team next quarter?"
+    content_type: transcript
+    relevant_source_ids: []
+    no_answer_expected: true
+    must_cite: false
+
+  # Vega's next-quarter budget is stated as unset; no figure given.
+  - id: null-vega-budget
+    question: "What is Vega's next-quarter budget?"
+    content_type: transcript
+    relevant_source_ids: []
+    no_answer_expected: true
+    must_cite: false
+
+  # =====================================================================================
+  # SINGLE-HOP per-genre (single-doc lookups, passage-level gold). These fill each content_type
+  # axis to >=2 and exercise within-doc retrieval against the sibling-cluster distractors. Each
+  # gold token/phrase is DEFINED in exactly one doc (error codes / datastores are defined only in
+  # their own spec; the recurrences elsewhere are in-corpus distractors).
+  # =====================================================================================
+
+  # --- transcript (single-hop) ---
+
+  # A DECISION + the superseded earlier plan, recorded mid-conversation.
+  - id: sh-sirius-region-decision
+    question: "What region did the Sirius team decide to move primary hosting to, and what was the earlier plan?"
+    content_type: transcript
+    relevant_source_ids: ["sirius-incident-review-transcript.md"]
+    expected_answer_points: ["Toronto", "the earlier plan was São Paulo (superseded by a North American card-traffic data-residency review)"]
+    must_cite: true
+    gold_passages:
+      - source: "sirius-incident-review-transcript.md"
+        quote: "As of this quarter, the decision changed: Sirius's primary hosting region is now Toronto."
+
+  # An ACTION ITEM surfaced from dialogue (reliability backlog).
+  - id: sh-sirius-reliability-action
+    question: "What was the reliability-backlog action item from the Sirius incident review?"
+    content_type: transcript
+    relevant_source_ids: ["sirius-incident-review-transcript.md"]
+    expected_answer_points: ["widen the scoring window to absorb the Ironvale refresh tail", "to reduce SIR-601 signal-feed-stale verdicts"]
+    must_cite: true
+    gold_passages:
+      - source: "sirius-incident-review-transcript.md"
+        quote: "widen the scoring window to swallow Ironvale's refresh tail"
+
+  # An APPROVED-WITH-CONDITIONS decision recorded by the architecture review board.
+  - id: sh-vega-breaker-condition
+    question: "What condition did the architecture review board attach to approving Vega's circuit breaker?"
+    content_type: transcript
+    relevant_source_ids: ["vega-architecture-review-transcript.md"]
+    expected_answer_points: ["the breaker must trip off Vega's own local failure counts, not the Stonebridge feed", "Stonebridge stays reporting-tier and off the control path"]
+    must_cite: true
+    gold_passages:
+      - source: "vega-architecture-review-transcript.md"
+        quote: "the breaker uses local failure counts only; Stonebridge stays reporting-tier and off the control path"
+
+  # The hot-path VENDOR + its tier, stated in the incident review. (Single-hop on purpose: the
+  # incident-review transcript self-contains both "I lead Sirius" and the Ironvale/hot-path fact,
+  # so this is NOT a genuine two-doc hop — the corpus has no Sirius spec to split the facts across.)
+  - id: sh-sirius-vendor-tier
+    question: "Who supplies Sirius's risk-signal feed, and is it on the hot path or reporting-tier?"
+    content_type: transcript
+    relevant_source_ids: ["sirius-incident-review-transcript.md"]
+    expected_answer_points: ["Ironvale Data", "on the hot scoring path (a stale feed degrades verdicts in real time as SIR-601)"]
+    must_cite: true
+    gold_passages:
+      - source: "sirius-incident-review-transcript.md"
+        quote: "**Ironvale Data supplies the risk-signal feed that Sirius enriches every transaction against before scoring.**"
+
+  # --- email (single-hop) ---
+
+  # A COMMERCIAL TERM stated in prose.
+  - id: sh-brightwater-pricing
+    question: "What pricing model did Brightwater Logistics propose for the Helios event feed?"
+    content_type: email
+    relevant_source_ids: ["brightwater-helios-negotiation-thread.md"]
+    expected_answer_points: ["an annual contract", "per-event pricing tiered by monthly volume"]
+    must_cite: true
+    gold_passages:
+      - source: "brightwater-helios-negotiation-thread.md"
+        quote: "annual contract with per-event pricing,"
+
+  # A COMMERCIAL TERM (sibling — per-sensor, not per-event).
+  - id: sh-driftwood-pricing
+    question: "What pricing model did Driftwood Signals propose for the Atlas sensor event stream?"
+    content_type: email
+    relevant_source_ids: ["driftwood-atlas-integration-thread.md"]
+    expected_answer_points: ["an annual contract", "a per-sensor pricing tier (not per-event)"]
+    must_cite: true
+    gold_passages:
+      - source: "driftwood-atlas-integration-thread.md"
+        quote: "annual contract with a per-sensor pricing"
+
+  # SENDER-as-contact for the Orion analytics onboarding.
+  - id: sh-northwind-contact
+    question: "Who is the Northwind Analytics contact for the Orion feed onboarding?"
+    content_type: email
+    relevant_source_ids: ["northwind-orion-onboarding-thread.md"]
+    expected_answer_points: ["Priya Nair", "from Northwind Analytics"]
+    named_thing: alias
+    must_cite: true
+    gold_passages:
+      - source: "northwind-orion-onboarding-thread.md"
+        quote: "Priya here from Northwind Analytics."
+
+  # The VENDOR RELATIONSHIP stated in the onboarding email — what Northwind supplies, and its tier.
+  - id: sh-northwind-role
+    question: "What does Northwind Analytics supply to Orion, and is it reporting-tier or on the serving path?"
+    content_type: email
+    relevant_source_ids: ["northwind-orion-onboarding-thread.md"]
+    expected_answer_points: ["the analytics event stream that powers Orion's reporting and dashboard layer", "reporting-tier (not on the recommendation-serving path)"]
+    must_cite: true
+    gold_passages:
+      - source: "northwind-orion-onboarding-thread.md"
+        quote: "**Northwind Analytics provides the analytics event stream that"
+
+  # --- spec (single-hop) ---
+
+  # EXACT error code — HEL-503 is DEFINED only in the Helios spec.
+  - id: sh-helios-hel503
+    question: "What does error code HEL-503 mean in Helios?"
+    content_type: spec
+    relevant_source_ids: ["helios-platform-spec.md"]
+    expected_answer_points: ["upstream timeout", "a downstream dependency failed to respond in the reconciliation window; the settlement run is parked for retry"]
+    named_thing: title-substring
+    must_cite: true
+    gold_passages:
+      - source: "helios-platform-spec.md"
+        quote: "`HEL-503` — **upstream timeout**"
+
+  # EXACT status code (sibling, lexical near-miss) — VEG-204 defined only in the Vega spec.
+  - id: sh-vega-veg204
+    question: "What does the VEG-204 status code indicate?"
+    content_type: spec
+    relevant_source_ids: ["vega-platform-spec.md"]
+    expected_answer_points: ["delivered, no receipt", "the notification was accepted by the channel but the recipient returned no read receipt in the tracking window"]
+    named_thing: title-substring
+    must_cite: true
+    gold_passages:
+      - source: "vega-platform-spec.md"
+        quote: "`VEG-204` — **delivered, no receipt**"
+
+  # OPERATIONAL CONSTRAINT — the Atlas per-sensor-network rate cap drop behavior.
+  - id: sh-atlas-rate-cap
+    question: "What happens when Atlas tracking requests exceed the per-sensor-network rate cap?"
+    content_type: spec
+    relevant_source_ids: ["atlas-platform-spec.md"]
+    expected_answer_points: ["it drops the lowest-priority events", "surfaces an ATL-900 if the drop creates a sensor desync"]
+    must_cite: true
+    gold_passages:
+      - source: "atlas-platform-spec.md"
+        quote: "Exceeding the cap drops the lowest-priority events"
+
+  # SINGLE-WRITER CONSTRAINT — which services may write to the Orion Aurora cluster.
+  - id: sh-orion-aurora-writer
+    question: "Which services may write directly to the Orion Aurora cluster?"
+    content_type: spec
+    relevant_source_ids: ["orion-platform-spec.md"]
+    expected_answer_points: ["only the Orion team", "no other service writes directly to the Orion Aurora cluster"]
+    must_cite: true
+    gold_passages:
+      - source: "orion-platform-spec.md"
+        quote: "no other service writes directly to the Orion Aurora cluster."
+
+  # --- narrative (single-hop) ---
+
+  # DISTINCTIVE verbatim phrase — the amber-tier rollback policy (unique to Helios).
+  - id: sh-helios-amber-tier
+    question: "What is the amber-tier rollback policy?"
+    content_type: narrative
+    relevant_source_ids: ["helios-q3-retrospective-narrative.md"]
+    expected_answer_points: ["a deploy that pushes the HEL-5xx error rate past the amber threshold is automatically rolled back to the last known-good build", "without a human in the loop", "it sits between the green and red tiers", "unique to Helios"]
+    must_cite: true
+    gold_passages:
+      - source: "helios-q3-retrospective-narrative.md"
+        quote: "a deploy that pushes the `HEL-5xx` error rate past the amber threshold is automatically rolled back to the last known-good build, without a human in the loop."
+
+  # GENERIC-TO-NAMED component — QuillEngine, and which project rolls it out.
+  - id: sh-helios-quillengine
+    question: "What is QuillEngine and which project is rolling it out?"
+    content_type: narrative
+    relevant_source_ids: ["helios-q3-retrospective-narrative.md"]
+    expected_answer_points: ["a ledger-balancing module", "being rolled into Helios's reconciliation path next quarter"]
+    named_thing: generic-to-named
+    must_cite: true
+    gold_passages:
+      - source: "helios-q3-retrospective-narrative.md"
+        quote: "**QuillEngine**, a ledger-balancing module being"
+
+  # GENERIC-TO-NAMED component — HarborGate (Vega's per-channel circuit breaker).
+  - id: sh-vega-harborgate
+    question: "What is HarborGate?"
+    content_type: narrative
+    relevant_source_ids: ["vega-circuit-breaker-design-narrative.md"]
+    expected_answer_points: ["Vega's per-channel circuit breaker", "trips off local failure counts and fast-fails to VEG-201"]
+    named_thing: generic-to-named
+    must_cite: true
+    gold_passages:
+      - source: "vega-circuit-breaker-design-narrative.md"
+        quote: "The solution is a per-channel circuit breaker we're calling **HarborGate**."
+
+  # GENERIC-TO-NAMED concept — the signal-freshness compact (Sirius).
+  - id: sh-sirius-freshness-compact
+    question: "What is the signal-freshness compact?"
+    content_type: narrative
+    relevant_source_ids: ["sirius-q3-quarterly-narrative.md"]
+    expected_answer_points: ["Sirius's standing agreement to hold the scoring window wide enough to absorb the upstream feed's worst-case refresh tail", "and to treat an in-compact SIR-601 as a genuine upstream incident, not noise"]
+    named_thing: generic-to-named
+    must_cite: true
+    gold_passages:
+      - source: "sirius-q3-quarterly-narrative.md"
+        quote: "the standing agreement that Sirius will hold its scoring window wide enough to absorb the upstream feed's worst-case refresh tail"
+
+  # =====================================================================================
+  # ADDED — +10 curated queries over the SAME frozen corpus (no re-ingest).
+  # Two priorities: (a) MORE spec-content-type single-hop lookups on facts the 32
+  # existing queries leave un-probed — the spec slice is the one with measurable headroom; and
+  # (b) answer-relevancy failure modes — questions whose tempting answer is verbose/padded (the
+  # source doc states the load-bearing fact amid a lot of surrounding detail), so an evasive or
+  # padded answer scores detectably worse on the new answer_relevancy metric. Each gold `quote`
+  # was grep-verified as an EXACT single-line substring of its named corpus file before landing.
+  # =====================================================================================
+
+  # --- spec (single-hop) — un-probed error/status codes (siblings of the already-probed ones) ---
+
+  # EXACT error code — HEL-507 (ledger-capacity), the Helios sibling of the already-probed HEL-503.
+  - id: sh-helios-hel507
+    question: "What does error code HEL-507 mean in Helios?"
+    content_type: spec
+    relevant_source_ids: ["helios-platform-spec.md"]
+    expected_answer_points: ["ledger-capacity exceeded", "a single reconciliation batch wrote more rows than the per-run cap, so Helios sheds the overflow rows"]
+    named_thing: title-substring
+    must_cite: true
+    gold_passages:
+      - source: "helios-platform-spec.md"
+        quote: "`HEL-507` — **ledger-capacity exceeded**: a single reconciliation batch wrote more rows than the"
+
+  # EXACT error code — ORI-409 (session-write conflict), the Orion sibling of the already-probed ORI-4xx family.
+  - id: sh-orion-ori409
+    question: "What does the ORI-409 error code indicate in Orion?"
+    content_type: spec
+    relevant_source_ids: ["orion-platform-spec.md"]
+    expected_answer_points: ["session-write conflict", "two concurrent updates to the same session record collided, so Orion rejected the later write and asked the caller to retry"]
+    named_thing: title-substring
+    must_cite: true
+    gold_passages:
+      - source: "orion-platform-spec.md"
+        quote: "`ORI-409` — **session-write conflict**: two concurrent updates to the same session record"
+
+  # EXACT error code — ATL-911 (custody handoff failed), the Atlas sibling of the already-probed ATL-900.
+  - id: sh-atlas-atl911
+    question: "What does the ATL-911 error code mean in Atlas?"
+    content_type: spec
+    relevant_source_ids: ["atlas-platform-spec.md"]
+    expected_answer_points: ["custody handoff failed", "a transfer between two custody zones could not be confirmed by both ends, so Atlas rolls the asset back to its last confirmed owner"]
+    named_thing: title-substring
+    must_cite: true
+    gold_passages:
+      - source: "atlas-platform-spec.md"
+        quote: "`ATL-911` — **custody handoff failed**: an asset transfer between two custody zones could not be"
+
+  # EXACT status code — VEG-201 (queued for retry), the Vega sibling of the already-probed VEG-204.
+  - id: sh-vega-veg201
+    question: "What does the VEG-201 status code indicate?"
+    content_type: spec
+    relevant_source_ids: ["vega-platform-spec.md"]
+    expected_answer_points: ["queued for retry", "the channel was momentarily unavailable, so Vega has queued the notification for a later delivery attempt"]
+    named_thing: title-substring
+    must_cite: true
+    gold_passages:
+      - source: "vega-platform-spec.md"
+        quote: "`VEG-201` — **queued for retry**: the channel was momentarily unavailable, so Vega has queued the"
+
+  # --- spec (single-hop) — un-probed operational rules ---
+
+  # RATE-LIMIT BEHAVIOR — Orion sheds rather than queues (the opposite of Vega/Helios), and why.
+  - id: sh-orion-rate-limit-shed
+    question: "What does Orion do when a tenant exceeds its recommendation rate cap — does it queue the excess?"
+    content_type: spec
+    relevant_source_ids: ["orion-platform-spec.md"]
+    expected_answer_points: ["no — it does not queue", "Orion fast-fails and sheds the excess, because a delayed recommendation is worth less than a fresh one"]
+    must_cite: true
+    gold_passages:
+      - source: "orion-platform-spec.md"
+        quote: "Recommendation requests are capped per tenant. Exceeding the cap does **not** queue"
+
+  # --- answer-relevancy modes — the answer is one focused fact buried in a verbose passage ---
+
+  # RELEVANCY — the verbose conflict-resolution section tempts a long answer; the load-bearing fact is
+  # the single rule "never by majority vote" + why.
+  - id: sh-atlas-desync-no-majority
+    question: "When two sensors disagree, does Atlas resolve the ATL-900 desync by majority vote?"
+    content_type: spec
+    relevant_source_ids: ["atlas-platform-spec.md"]
+    expected_answer_points: ["no — Atlas never auto-resolves a desync by majority vote", "it prefers a frozen-but-correct record to a guessed one (a wrong custody decision is an incident)"]
+    must_cite: true
+    gold_passages:
+      - source: "atlas-platform-spec.md"
+        quote: "Atlas never auto-resolves a desync by majority vote, because a wrong custody decision is a custody"
+
+  # RELEVANCY — the idempotency/replay section is long; the focused answer is that replay is the WRONG
+  # recovery for HEL-507 (re-plan a smaller run), unlike HEL-503. A padded answer that dumps the whole
+  # replay discussion scores worse than the one-line distinction.
+  - id: sh-helios-507-recovery
+    question: "Can a HEL-507 run be recovered by replaying it the way a HEL-503 run is?"
+    content_type: spec
+    relevant_source_ids: ["helios-platform-spec.md"]
+    expected_answer_points: ["no — replay is valid for HEL-503 but not for HEL-507", "a HEL-507 shed an incomplete write and must be re-planned as a smaller batch, never blindly replayed"]
+    must_cite: true
+    gold_passages:
+      - source: "helios-platform-spec.md"
+        quote: "Replay is the standard recovery for a `HEL-503`; it is *not* a valid recovery for `HEL-507`, because"
+
+  # RELEVANCY — the "alternatives the board rejected" section lists several rejections at length; the
+  # load-bearing answer to "why per-channel not global" is the blast-radius reason alone.
+  - id: sh-vega-harborgate-not-global
+    question: "Why is HarborGate a per-channel circuit breaker rather than one global breaker?"
+    content_type: narrative
+    relevant_source_ids: ["vega-circuit-breaker-design-narrative.md"]
+    expected_answer_points: ["a global breaker would fast-fail notifications bound for healthy channels", "the blast radius is wrong, so the breaker must be per-channel"]
+    must_cite: true
+    gold_passages:
+      - source: "vega-circuit-breaker-design-narrative.md"
+        quote: "the blast radius is wrong; the breaker must be per-channel."
+
+  # RELEVANCY — the "why ship it conservatively" section is a full paragraph of asymmetric-risk
+  # reasoning; the focused answer is just that N starts high / probe interval short so the breaker is
+  # reluctant to trip. A verbose answer rehashing the whole asymmetric-risk argument scores worse.
+  - id: sh-vega-harborgate-conservative
+    question: "Does HarborGate's failure threshold N start high or low, and why?"
+    content_type: narrative
+    relevant_source_ids: ["vega-circuit-breaker-design-narrative.md"]
+    expected_answer_points: ["N starts high (and the probe interval short)", "so HarborGate is reluctant to trip and quick to recover, because a too-eager trip is the more costly failure"]
+    must_cite: true
+    gold_passages:
+      - source: "vega-circuit-breaker-design-narrative.md"
+        quote: "The threshold N and the probe interval start conservative — a high N and a short probe interval —"
+
+  # RELEVANCY — the Sirius narrative explains TalonScore at length (what it is, why it ships with the
+  # freshness compact, the guardrails); the load-bearing answer to "what does it learn from" is the
+  # single design rule: only high-confidence verdicts (SIR-601 low-confidence verdicts are excluded).
+  - id: sh-sirius-talonscore-learns
+    question: "Which verdicts does TalonScore learn from when it tunes the decline threshold?"
+    content_type: narrative
+    relevant_source_ids: ["sirius-q3-quarterly-narrative.md"]
+    expected_answer_points: ["only high-confidence verdicts", "SIR-601 low-confidence verdicts are excluded, so a stale upstream feed cannot poison the adaptive threshold"]
+    must_cite: true
+    gold_passages:
+      - source: "sirius-q3-quarterly-narrative.md"
+        quote: "**TalonScore only learns from high-confidence verdicts.**"

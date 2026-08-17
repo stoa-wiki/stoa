@@ -1,0 +1,327 @@
+THIRD-PARTY-LICENSES
+
+Third-party components distributed with stoa, and their licenses. This inventory is
+generated from the resolved dependency locks (uv.lock, package-lock.json) and each
+component's own installed metadata. Format: name · version · license · homepage.
+Attribution / NOTICE text for the components that require it is in the NOTICE file; the
+full license terms for stoa itself are in LICENSE (Apache-2.0).
+
+================================================================================
+Python runtime closure (109 packages) — `uv sync --frozen --no-dev`
+================================================================================
+aiohappyeyeballs · 2.6.2 · Python Software Foundation · https://github.com/aio-libs/aiohappyeyeballs
+aiohttp · 3.14.1 · Apache-2.0 AND MIT · https://github.com/aio-libs/aiohttp
+aiosignal · 1.4.0 · Apache Software · https://github.com/aio-libs/aiosignal
+alembic · 1.18.4 · MIT · https://alembic.sqlalchemy.org
+annotated-doc · 0.0.4 · MIT · https://github.com/fastapi/annotated-doc
+annotated-types · 0.7.0 · MIT · https://github.com/annotated-types/annotated-types
+anyio · 4.14.0 · MIT · https://anyio.readthedocs.io/en/latest/
+attrs · 26.1.0 · MIT · https://www.attrs.org/
+authlib · 1.7.2 · BSD · https://github.com/authlib/authlib
+beautifulsoup4 · 4.15.0 · MIT · https://www.crummy.com/software/BeautifulSoup/bs4/
+boto3 · 1.43.33 · Apache-2.0 · https://github.com/boto/boto3
+botocore · 1.43.33 · Apache-2.0 · https://github.com/boto/botocore
+certifi · 2026.6.17 · Mozilla Public License 2.0 (MPL 2.0) · https://github.com/certifi/python-certifi
+cffi · 2.0.0 · MIT · https://cffi.readthedocs.io/
+charset-normalizer · 3.4.7 · MIT · https://github.com/jawah/charset_normalizer/blob/master/CHANGELOG.md
+click · 8.4.1 · BSD-3-Clause · https://github.com/pallets/click/
+cobble · 0.1.4 · BSD · http://github.com/mwilliamson/python-cobble
+cryptography · 49.0.0 · Apache-2.0 OR BSD-3-Clause · https://github.com/pyca/cryptography
+defusedxml · 0.7.1 · Python Software Foundation · https://github.com/tiran/defusedxml
+distro · 1.9.0 · Apache Software · https://github.com/python-distro/distro
+et-xmlfile · 2.0.0 · MIT · https://foss.heptapod.net/openpyxl/et_xmlfile
+fastapi · 0.137.2 · MIT · https://github.com/fastapi/fastapi
+fastuuid · 0.14.0 · BSD · https://github.com/thedrow/fastuuid/
+filelock · 3.29.4 · MIT · https://github.com/tox-dev/py-filelock
+flatbuffers · 25.12.19 · Apache Software · https://google.github.io/flatbuffers/
+frozenlist · 1.8.0 · Apache-2.0 · https://github.com/aio-libs/frozenlist
+fsspec · 2026.6.0 · BSD-3-Clause · https://github.com/fsspec/filesystem_spec
+greenlet · 3.5.2 · MIT · https://greenlet.readthedocs.io/
+h11 · 0.16.0 · MIT · https://github.com/python-hyper/h11
+hf-xet · 1.5.1 · Apache-2.0 · https://github.com/huggingface/xet-core
+httpcore · 1.0.9 · BSD-3-Clause · https://www.encode.io/httpcore/
+httptools · 0.8.0 · MIT · https://github.com/MagicStack/httptools
+httpx · 0.28.1 · BSD · https://github.com/encode/httpx
+httpx-sse · 0.4.3 · MIT · https://github.com/florimondmanca/httpx-sse
+huggingface-hub · 1.21.0 · Apache Software · https://github.com/huggingface/huggingface_hub
+idna · 3.18 · BSD-3-Clause · https://github.com/kjd/idna
+importlib-metadata · 8.9.0 · Apache-2.0 · https://github.com/python/importlib_metadata
+itsdangerous · 2.2.0 · BSD · https://github.com/pallets/itsdangerous/
+jinja2 · 3.1.6 · BSD · https://github.com/pallets/jinja/
+jiter · 0.15.0 · MIT · https://github.com/pydantic/jiter/
+jmespath · 1.1.0 · MIT · https://github.com/jmespath/jmespath.py
+joserfc · 1.7.2 · BSD · https://github.com/authlib/joserfc
+jsonschema · 4.26.0 · MIT · https://github.com/python-jsonschema/jsonschema
+jsonschema-specifications · 2025.9.1 · MIT · https://github.com/python-jsonschema/jsonschema-specifications
+litellm · 1.89.4 · MIT · https://litellm.ai
+lxml · 6.1.1 · BSD-3-Clause · https://lxml.de/
+magika · 0.6.3 · Apache Software · https://securityresearch.google/magika
+mako · 1.3.12 · MIT · https://www.makotemplates.org/
+mammoth · 1.11.0 · BSD · https://github.com/mwilliamson/python-mammoth
+markdown-it-py · 4.2.0 · MIT · https://github.com/executablebooks/markdown-it-py
+markdownify · 1.2.2 · MIT · http://github.com/matthewwithanm/python-markdownify
+markitdown · 0.1.6 · MIT · https://github.com/microsoft/markitdown
+markupsafe · 3.0.3 · BSD-3-Clause · https://github.com/pallets/markupsafe/
+mcp · 1.28.1 · MIT · https://modelcontextprotocol.io
+mdurl · 0.1.2 · MIT · https://github.com/executablebooks/mdurl
+multidict · 6.7.1 · Apache-2.0 · https://github.com/aio-libs/multidict
+numpy · 2.4.6 · BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 · https://numpy.org
+onnxruntime · 1.28.0 · MIT · https://onnxruntime.ai
+openai · 2.44.0 · Apache Software · https://github.com/openai/openai-python
+openpyxl · 3.1.5 · MIT · https://openpyxl.readthedocs.io
+packaging · 26.2 · Apache-2.0 OR BSD-2-Clause · https://github.com/pypa/packaging
+pandas · 3.0.3 · BSD · https://pandas.pydata.org
+pdfminer-six · 20260107 · MIT · https://github.com/pdfminer/pdfminer.six
+pdfplumber · 0.11.10 · MIT · https://github.com/jsvine/pdfplumber
+pgvector · 0.4.2 · MIT · https://github.com/pgvector/pgvector-python
+pillow · 12.3.0 · MIT-CMU · https://python-pillow.github.io
+propcache · 0.5.2 · Apache Software · https://github.com/aio-libs/propcache
+protobuf · 7.35.1 · BSD-3-Clause · https://developers.google.com/protocol-buffers/
+psycopg · 3.3.4 · LGPL-3.0-only · https://psycopg.org/
+psycopg-binary · 3.3.4 · LGPL-3.0-only · https://psycopg.org/
+pycparser · 3.0 · BSD-3-Clause · https://github.com/eliben/pycparser
+pydantic · 2.13.4 · MIT · https://github.com/pydantic/pydantic
+pydantic-core · 2.46.4 · MIT · https://github.com/pydantic/pydantic
+pydantic-settings · 2.14.2 · MIT · https://github.com/pydantic/pydantic-settings
+pygments · 2.20.0 · BSD-2-Clause · https://pygments.org
+pyjwt · 2.13.0 · MIT · https://github.com/jpadilla/pyjwt
+pypdfium2 · 5.10.1 · BSD-3-Clause AND Apache-2.0 · https://github.com/pypdfium2-team/pypdfium2
+python-dateutil · 2.9.0.post0 · BSD, Apache Software · https://github.com/dateutil/dateutil
+python-dotenv · 1.2.2 · BSD-3-Clause · https://github.com/theskumar/python-dotenv
+python-multipart · 0.0.32 · Apache-2.0 · https://github.com/Kludex/python-multipart
+python-pptx · 1.0.2 · MIT · https://github.com/scanny/python-pptx
+pyyaml · 6.0.3 · MIT · https://pyyaml.org/
+referencing · 0.37.0 · MIT · https://github.com/python-jsonschema/referencing
+regex · 2026.5.9 · Apache-2.0 AND CNRI-Python · https://github.com/mrabarnett/mrab-regex
+requests · 2.34.2 · Apache Software · https://github.com/psf/requests
+rich · 15.0.0 · MIT · https://github.com/Textualize/rich
+rpds-py · 2026.5.1 · MIT · https://github.com/crate-py/rpds
+s3transfer · 0.19.0 · Apache Software · https://github.com/boto/s3transfer
+shellingham · 1.5.4 · ISC License (ISCL) · https://github.com/sarugaku/shellingham
+six · 1.17.0 · MIT · https://github.com/benjaminp/six
+sniffio · 1.3.1 · MIT, Apache Software · https://github.com/python-trio/sniffio
+soupsieve · 2.8.4 · MIT · https://github.com/facelessuser/soupsieve
+sqlalchemy · 2.0.51 · MIT · https://www.sqlalchemy.org
+sse-starlette · 3.4.5 · BSD-3-Clause · https://github.com/sysid/sse-starlette
+starlette · 1.3.1 · BSD-3-Clause · https://github.com/Kludex/starlette
+tiktoken · 0.13.0 · MIT · https://github.com/openai/tiktoken
+tokenizers · 0.23.1 · Apache Software · https://github.com/huggingface/tokenizers
+tqdm · 4.68.3 · MPL-2.0 AND MIT · https://tqdm.github.io
+typer · 0.25.1 · MIT · https://github.com/fastapi/typer
+typing-extensions · 4.15.0 · PSF-2.0 · https://github.com/python/typing_extensions
+typing-inspection · 0.4.2 · MIT · https://github.com/pydantic/typing-inspection
+urllib3 · 2.7.0 · MIT · https://github.com/urllib3/urllib3/blob/main/CHANGES.rst
+uvicorn · 0.49.0 · BSD-3-Clause · https://uvicorn.dev/
+uvloop · 0.22.1 · Apache Software, MIT · https://github.com/MagicStack/uvloop
+watchfiles · 1.2.0 · MIT · https://github.com/samuelcolvin/watchfiles
+websockets · 16.0 · BSD-3-Clause · https://github.com/python-websockets/websockets
+xlsxwriter · 3.2.9 · BSD · https://github.com/jmcnamara/XlsxWriter
+yarl · 1.24.2 · Apache-2.0 · https://github.com/aio-libs/yarl
+zipp · 4.1.0 · MIT · https://github.com/jaraco/zipp
+
+Notes (bundled native components):
+  - pypdfium2 (BSD-3-Clause AND Apache-2.0) redistributes a prebuilt PDFium binary (Google PDFium, BSD-3-Clause) built with additional third-party components; the full set of the binary's licenses ships inside the package under LICENSES/ and BUILD_LICENSES/.
+
+================================================================================
+Frontend production bundle (199 packages) — production dependencies only
+================================================================================
+@dagrejs/dagre · 1.1.8 · MIT · https://github.com/dagrejs/dagre
+@dagrejs/graphlib · 2.2.4 · MIT · https://github.com/dagrejs/graphlib
+@floating-ui/core · 1.7.5 · MIT · https://floating-ui.com
+@floating-ui/dom · 1.7.6 · MIT · https://floating-ui.com
+@floating-ui/react-dom · 2.1.8 · MIT · https://floating-ui.com/docs/react-dom
+@floating-ui/utils · 0.2.11 · MIT · https://floating-ui.com
+@radix-ui/number · 1.1.2 · MIT · https://radix-ui.com/primitives
+@radix-ui/primitive · 1.1.4 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-accessible-icon · 1.1.10 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-accordion · 1.2.14 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-alert-dialog · 1.1.17 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-arrow · 1.1.10 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-aspect-ratio · 1.1.10 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-avatar · 1.2.0 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-checkbox · 1.3.5 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-collapsible · 1.1.14 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-collection · 1.1.10 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-compose-refs · 1.1.3 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-context · 1.1.4 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-context-menu · 2.3.1 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-dialog · 1.1.17 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-direction · 1.1.2 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-dismissable-layer · 1.1.13 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-dropdown-menu · 2.1.18 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-focus-guards · 1.1.4 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-focus-scope · 1.1.10 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-form · 0.1.10 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-hover-card · 1.1.17 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-id · 1.1.2 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-label · 2.1.10 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-menu · 2.1.18 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-menubar · 1.1.18 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-navigation-menu · 1.2.16 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-one-time-password-field · 0.1.10 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-password-toggle-field · 0.1.5 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-popover · 1.1.17 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-popper · 1.3.1 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-portal · 1.1.12 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-presence · 1.1.6 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-primitive · 2.1.6 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-progress · 1.1.10 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-radio-group · 1.4.1 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-roving-focus · 1.1.13 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-scroll-area · 1.2.12 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-select · 2.3.1 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-separator · 1.1.10 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-slider · 1.4.1 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-slot · 1.3.0 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-switch · 1.3.1 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-tabs · 1.1.15 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-toast · 1.2.17 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-toggle · 1.1.12 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-toggle-group · 1.1.13 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-toolbar · 1.1.13 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-tooltip · 1.2.10 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-use-callback-ref · 1.1.2 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-use-controllable-state · 1.2.3 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-use-effect-event · 0.0.3 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-use-escape-keydown · 1.1.2 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-use-is-hydrated · 0.1.1 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-use-layout-effect · 1.1.2 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-use-previous · 1.1.2 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-use-rect · 1.1.2 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-use-size · 1.1.2 · MIT · https://radix-ui.com/primitives
+@radix-ui/react-visually-hidden · 1.2.6 · MIT · https://radix-ui.com/primitives
+@radix-ui/rect · 1.1.2 · MIT · https://radix-ui.com/primitives
+@tanstack/query-core · 5.101.0 · MIT · https://tanstack.com/query
+@tanstack/react-query · 5.101.0 · MIT · https://tanstack.com/query
+@types/d3-color · 3.1.3 · MIT · https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-color
+@types/d3-drag · 3.0.7 · MIT · https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-drag
+@types/d3-interpolate · 3.0.4 · MIT · https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-interpolate
+@types/d3-selection · 3.0.11 · MIT · https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-selection
+@types/d3-transition · 3.0.9 · MIT · https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-transition
+@types/d3-zoom · 3.0.8 · MIT · https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-zoom
+@types/debug · 4.1.13 · MIT · https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/debug
+@types/estree · 1.0.9 · MIT · https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/estree
+@types/estree-jsx · 1.0.5 · MIT · https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/estree-jsx
+@types/hast · 3.0.4 · MIT · https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/hast
+@types/mdast · 4.0.4 · MIT · https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/mdast
+@types/ms · 2.1.0 · MIT · https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/ms
+@types/react · 19.2.17 · MIT · https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react
+@types/react-dom · 19.2.3 · MIT · https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react-dom
+@types/unist · 2.0.11 · MIT · https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/unist
+@types/unist · 3.0.3 · MIT · https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/unist
+@ungap/structured-clone · 1.3.1 · ISC · https://github.com/ungap/structured-clone#readme
+@xyflow/react · 12.11.2 · MIT · https://reactflow.dev
+@xyflow/system · 0.0.79 · MIT · https://github.com/xyflow/xyflow
+aria-hidden · 1.2.6 · MIT · https://github.com/theKashey/aria-hidden#readme
+bail · 2.0.2 · MIT · wooorm/bail
+ccount · 2.0.1 · MIT · wooorm/ccount
+character-entities · 2.0.2 · MIT · wooorm/character-entities
+character-entities-html4 · 2.1.0 · MIT · wooorm/character-entities-html4
+character-entities-legacy · 3.0.0 · MIT · wooorm/character-entities-legacy
+character-reference-invalid · 2.0.1 · MIT · wooorm/character-reference-invalid
+class-variance-authority · 0.7.1 · Apache-2.0 · https://github.com/joe-bell/cva#readme
+classcat · 5.0.5 · MIT · jorgebucaran/classcat
+clsx · 2.1.1 · MIT · lukeed/clsx
+cmdk · 1.1.1 · MIT · https://github.com/pacocoursey/cmdk#readme
+comma-separated-tokens · 2.0.3 · MIT · wooorm/comma-separated-tokens
+cookie · 1.1.1 · MIT · jshttp/cookie
+csstype · 3.2.3 · MIT · https://github.com/frenic/csstype
+d3-color · 3.1.0 · ISC · https://d3js.org/d3-color/
+d3-dispatch · 3.0.1 · ISC · https://d3js.org/d3-dispatch/
+d3-drag · 3.0.0 · ISC · https://d3js.org/d3-drag/
+d3-ease · 3.0.1 · BSD-3-Clause · https://d3js.org/d3-ease/
+d3-interpolate · 3.0.1 · ISC · https://d3js.org/d3-interpolate/
+d3-selection · 3.0.0 · ISC · https://d3js.org/d3-selection/
+d3-timer · 3.0.1 · ISC · https://d3js.org/d3-timer/
+d3-transition · 3.0.1 · ISC · https://d3js.org/d3-transition/
+d3-zoom · 3.0.0 · ISC · https://d3js.org/d3-zoom/
+debug · 4.4.3 · MIT · git://github.com/debug-js/debug
+decode-named-character-reference · 1.3.0 · MIT · wooorm/decode-named-character-reference
+dequal · 2.0.3 · MIT · lukeed/dequal
+detect-node-es · 1.1.0 · MIT · https://github.com/thekashey/detect-node
+devlop · 1.1.0 · MIT · wooorm/devlop
+estree-util-is-identifier-name · 3.0.0 · MIT · syntax-tree/estree-util-is-identifier-name
+extend · 3.0.2 · MIT · https://github.com/justmoon/node-extend
+framer-motion · 12.40.0 · MIT · https://github.com/motiondivision/motion/
+get-nonce · 1.0.1 · MIT · https://github.com/theKashey/get-nonce
+hast-util-to-jsx-runtime · 2.3.6 · MIT · syntax-tree/hast-util-to-jsx-runtime
+hast-util-whitespace · 3.0.0 · MIT · syntax-tree/hast-util-whitespace
+html-url-attributes · 3.0.1 · MIT · https://github.com/rehypejs/rehype-minify/tree/main/packages/html-url-attributes
+inline-style-parser · 0.2.7 · MIT · https://github.com/remarkablemark/inline-style-parser
+is-alphabetical · 2.0.1 · MIT · wooorm/is-alphabetical
+is-alphanumerical · 2.0.1 · MIT · wooorm/is-alphanumerical
+is-decimal · 2.0.1 · MIT · wooorm/is-decimal
+is-hexadecimal · 2.0.1 · MIT · wooorm/is-hexadecimal
+is-plain-obj · 4.1.0 · MIT · sindresorhus/is-plain-obj
+longest-streak · 3.1.0 · MIT · wooorm/longest-streak
+lucide-react · 1.21.0 · ISC · https://lucide.dev
+mdast-util-from-markdown · 2.0.3 · MIT · syntax-tree/mdast-util-from-markdown
+mdast-util-mdx-expression · 2.0.1 · MIT · syntax-tree/mdast-util-mdx-expression
+mdast-util-mdx-jsx · 3.2.0 · MIT · syntax-tree/mdast-util-mdx-jsx
+mdast-util-mdxjs-esm · 2.0.1 · MIT · syntax-tree/mdast-util-mdxjs-esm
+mdast-util-phrasing · 4.1.0 · MIT · syntax-tree/mdast-util-phrasing
+mdast-util-to-hast · 13.2.1 · MIT · syntax-tree/mdast-util-to-hast
+mdast-util-to-markdown · 2.1.2 · MIT · syntax-tree/mdast-util-to-markdown
+mdast-util-to-string · 4.0.0 · MIT · syntax-tree/mdast-util-to-string
+micromark · 4.0.2 · MIT · https://github.com/micromark/micromark/tree/main/packages/micromark
+micromark-core-commonmark · 2.0.3 · MIT · https://github.com/micromark/micromark/tree/main/packages/micromark-core-commonmark
+micromark-factory-destination · 2.0.1 · MIT · https://github.com/micromark/micromark/tree/main/packages/micromark-factory-destination
+micromark-factory-label · 2.0.1 · MIT · https://github.com/micromark/micromark/tree/main/packages/micromark-factory-label
+micromark-factory-space · 2.0.1 · MIT · https://github.com/micromark/micromark/tree/main/packages/micromark-factory-space
+micromark-factory-title · 2.0.1 · MIT · https://github.com/micromark/micromark/tree/main/packages/micromark-factory-title
+micromark-factory-whitespace · 2.0.1 · MIT · https://github.com/micromark/micromark/tree/main/packages/micromark-factory-whitespace
+micromark-util-character · 2.1.1 · MIT · https://github.com/micromark/micromark/tree/main/packages/micromark-util-character
+micromark-util-chunked · 2.0.1 · MIT · https://github.com/micromark/micromark/tree/main/packages/micromark-util-chunked
+micromark-util-classify-character · 2.0.1 · MIT · https://github.com/micromark/micromark/tree/main/packages/micromark-util-classify-character
+micromark-util-combine-extensions · 2.0.1 · MIT · https://github.com/micromark/micromark/tree/main/packages/micromark-util-combine-extensions
+micromark-util-decode-numeric-character-reference · 2.0.2 · MIT · https://github.com/micromark/micromark/tree/main/packages/micromark-util-decode-numeric-character-reference
+micromark-util-decode-string · 2.0.1 · MIT · https://github.com/micromark/micromark/tree/main/packages/micromark-util-decode-string
+micromark-util-encode · 2.0.1 · MIT · https://github.com/micromark/micromark/tree/main/packages/micromark-util-encode
+micromark-util-html-tag-name · 2.0.1 · MIT · https://github.com/micromark/micromark/tree/main/packages/micromark-util-html-tag-name
+micromark-util-normalize-identifier · 2.0.1 · MIT · https://github.com/micromark/micromark/tree/main/packages/micromark-util-normalize-identifier
+micromark-util-resolve-all · 2.0.1 · MIT · https://github.com/micromark/micromark/tree/main/packages/micromark-util-resolve-all
+micromark-util-sanitize-uri · 2.0.1 · MIT · https://github.com/micromark/micromark/tree/main/packages/micromark-util-sanitize-uri
+micromark-util-subtokenize · 2.1.0 · MIT · https://github.com/micromark/micromark/tree/main/packages/micromark-util-subtokenize
+micromark-util-symbol · 2.0.1 · MIT · https://github.com/micromark/micromark/tree/main/packages/micromark-util-symbol
+micromark-util-types · 2.0.2 · MIT · https://github.com/micromark/micromark/tree/main/packages/micromark-util-types
+motion · 12.40.0 · MIT · https://github.com/motiondivision/motion
+motion-dom · 12.40.0 · MIT · https://github.com/motiondivision/motion
+motion-utils · 12.39.0 · MIT · https://github.com/motiondivision/motion
+ms · 2.1.3 · MIT · vercel/ms
+parse-entities · 4.0.2 · MIT · wooorm/parse-entities
+property-information · 7.2.0 · MIT · wooorm/property-information
+radix-ui · 1.6.0 · MIT · https://radix-ui.com/primitives
+react · 19.2.7 · MIT · https://react.dev/
+react-dom · 19.2.7 · MIT · https://react.dev/
+react-markdown · 10.1.0 · MIT · remarkjs/react-markdown
+react-remove-scroll · 2.7.2 · MIT · https://github.com/theKashey/react-remove-scroll
+react-remove-scroll-bar · 2.3.8 · MIT · https://github.com/theKashey/react-remove-scroll-bar
+react-router · 7.18.0 · MIT · https://github.com/remix-run/react-router
+react-router-dom · 7.18.0 · MIT · https://github.com/remix-run/react-router
+react-style-singleton · 2.2.3 · MIT · https://github.com/theKashey/react-style-singleton#readme
+remark-parse · 11.0.0 · MIT · https://remark.js.org
+remark-rehype · 11.1.2 · MIT · remarkjs/remark-rehype
+scheduler · 0.27.0 · MIT · https://react.dev/
+set-cookie-parser · 2.7.2 · MIT · https://github.com/nfriedly/set-cookie-parser
+space-separated-tokens · 2.0.2 · MIT · wooorm/space-separated-tokens
+stringify-entities · 4.0.4 · MIT · wooorm/stringify-entities
+style-to-js · 1.1.21 · MIT · https://github.com/remarkablemark/style-to-js
+style-to-object · 1.0.14 · MIT · https://github.com/remarkablemark/style-to-object
+tailwind-merge · 3.6.0 · MIT · https://github.com/dcastil/tailwind-merge
+trim-lines · 3.0.1 · MIT · wooorm/trim-lines
+trough · 2.2.0 · MIT · wooorm/trough
+tslib · 2.8.1 · 0BSD · https://www.typescriptlang.org/
+unified · 11.0.5 · MIT · https://unifiedjs.com
+unist-util-is · 6.0.1 · MIT · syntax-tree/unist-util-is
+unist-util-position · 5.0.0 · MIT · syntax-tree/unist-util-position
+unist-util-stringify-position · 4.0.0 · MIT · syntax-tree/unist-util-stringify-position
+unist-util-visit · 5.1.0 · MIT · syntax-tree/unist-util-visit
+unist-util-visit-parents · 6.0.2 · MIT · syntax-tree/unist-util-visit-parents
+use-callback-ref · 1.3.3 · MIT · https://github.com/theKashey/use-callback-ref/
+use-sidecar · 1.1.3 · MIT · https://github.com/theKashey/use-sidecar
+use-sync-external-store · 1.6.0 · MIT · https://github.com/facebook/react
+vfile · 6.0.3 · MIT · vfile/vfile
+vfile-message · 4.0.3 · MIT · vfile/vfile-message
+zustand · 4.5.7 · MIT · https://github.com/pmndrs/zustand
+zwitch · 2.0.4 · MIT · wooorm/zwitch
+

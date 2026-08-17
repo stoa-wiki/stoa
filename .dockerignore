@@ -1,0 +1,12 @@
+# Patterns are matched relative to the build context root (the repo root, since the image
+# build context moved there). Use **/ so they match at any depth (e.g. backend/.venv),
+# not just a top-level path.
+**/.venv/
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+**/_stoa_storage/
+**/cdk.out/
+**/node_modules/
+**/dist/
+.git/

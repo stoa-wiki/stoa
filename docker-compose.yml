@@ -1,0 +1,57 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: stoa
+      POSTGRES_PASSWORD: stoa
+      POSTGRES_DB: stoa
+    ports:
+      - "5432:5432"
+    volumes:
+      - stoa_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stoa -d stoa"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      STOA_DATABASE_URL: postgresql+psycopg://stoa:stoa@db:5432/stoa
+      STOA_STORAGE_PROVIDER: ${STOA_STORAGE_PROVIDER:-filesystem}
+      STOA_STORAGE_FS_ROOT: /data/storage
+      STOA_LLM_PROVIDER: ${STOA_LLM_PROVIDER:-bedrock}
+      STOA_AWS_REGION: ${STOA_AWS_REGION:-us-west-2}
+      STOA_BEDROCK_MODEL_ID: ${STOA_BEDROCK_MODEL_ID:-us.anthropic.claude-opus-4-8}
+      # Hosting edition the LocationBadge reads — EXPLICIT, never auto-detected. `docker compose
+      # up` runs the whole stack on your own machine, so the honest value here is "local".
+      STOA_HOSTING_EDITION: ${STOA_HOSTING_EDITION:-local}
+      # Pass the host's AWS_PROFILE through only when it's set. A bare key (no `: value`) is
+      # omitted entirely when unset on the host — unlike `${AWS_PROFILE:-}`, which would inject
+      # an empty string that botocore reads as a profile named "" and rejects (ProfileNotFound),
+      # crashing boot since the startup recovery-sweep eagerly builds the Bedrock client. Unset,
+      # boto3 falls back to the `default` profile / standard credential chain from the mount below.
+      AWS_PROFILE:
+    extra_hosts:
+      # Reach services on the host (notably a local `ollama serve`) from inside the container.
+      # `localhost` inside the container is the CONTAINER, not your machine — so with Ollama selected
+      # the app resolves its unset base URL to http://host.docker.internal:11434 (providers/llm.py::
+      # _default_ollama_base_url). Docker Desktop (macOS/Windows) provides that alias automatically;
+      # `host-gateway` makes native Linux Docker resolve it to the host too — so `docker compose up`
+      # + STOA_LLM_PROVIDER=ollama "just works" with nothing else set, on every platform.
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - stoa_storage:/data/storage
+      - ~/.aws:/root/.aws:ro   # use host AWS creds for Bedrock when STOA_LLM_PROVIDER=bedrock
+
+volumes:
+  stoa_pgdata:
+  stoa_storage:
